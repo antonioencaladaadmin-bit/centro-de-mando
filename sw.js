@@ -1,5 +1,5 @@
 // Service worker sencillo: primero la red (para ver siempre la versión nueva) y, sin internet, la copia guardada.
-const CACHE = 'centro-mando-v1';
+const CACHE = 'centro-mando-v2';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -8,6 +8,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== location.origin) return; // Supabase y CDN: siempre directo a la red
   e.respondWith(
     fetch(e.request)
       .then(r => { if (r.ok && new URL(e.request.url).origin === location.origin) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); } return r; })

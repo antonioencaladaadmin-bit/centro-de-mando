@@ -13,6 +13,12 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Conexión con la base de datos del negocio (Supabase). Esta clave es pública a propósito:
+// lo que cada persona puede ver o cambiar lo deciden las reglas de seguridad del servidor.
+window.CDM_SB={url:'https://zwmrszogwhvewqedtypa.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3bXJzem9nd2h2ZXdxZWR0eXBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTc4MDcsImV4cCI6MjExMTg5MzgwN30.slpr1Q5QeTTi-JH-zTIGpr0m13qdNn1kDW3-mhY5nro'};
+</script>
 <title>Centro de Mando</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -461,7 +467,7 @@ let db=null,estado='cargando';
 const LS='centro-mando-v1';
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)Object.assign(S,j)}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function errMsg(e){const c=e&&e.code;if(c==='invalid_argument')return'No tienes permiso para guardar cambios aquí.';if(c==='quota_exceeded')return'Se llenó el espacio de datos. Borra registros antiguos.';return'No se pudo guardar. Inténtalo de nuevo.'}
+function errMsg(e){const c=e&&e.code;if(c==='42501')return'Su usuario no tiene permiso para guardar esto.';if(c==='invalid_argument')return'No tienes permiso para guardar cambios aquí.';if(c==='quota_exceeded')return'Se llenó el espacio de datos. Borra registros antiguos.';return'No se pudo guardar. Inténtalo de nuevo.'}
 const PREF={venta:'V',ingreso:'I',compra:'C',gasto:'E',merma:'P'};
 const docOk=(tipo,d)=>!!PREF[tipo]&&new RegExp('^'+PREF[tipo]+' \\d{7}$').test(d||'');
 const issued={};
@@ -498,16 +504,85 @@ let mf=blankMov();
 function blankMov(t){return{id:'',tipo:t||'venta',fecha:today(),concepto:'',productoId:'',productoLibre:'',cantidad:'1',precioUnit:'',cliente:'',proveedor:'',documento:'',metodo:'Efectivo',cuenta:'efectivo',descValor:'0',descTipo:'$',motivo:MOTIVOS[0],catEgreso:'Otro egreso',dueno:'',envio:'',envioCosto:'',envioQuien:'',transp:'',transpPago:'estimado',recepcion:'recibido',eta:'',guia:'',afecta:true,notas:'',cliTipo:'cf',cliId:'',cliCorreo:'',cliTel:'',cliDir:'',tarjeta:'credito',items:[blankItem()]}}
 
 
+
+/* ---------- Modo app: Supabase (solo si la página trae CDM_SB) ---------- */
+const SBM=!!(window.CDM_SB&&window.supabase&&window.supabase.createClient);
+const LOCAL_DOM='@cdm.local';
+const aEmail=u=>{u=(u||'').trim().toLowerCase();return u.includes('@')?u:u+LOCAL_DOM};
+const deEmail=e=>(e||'').endsWith(LOCAL_DOM)?e.slice(0,-LOCAL_DOM.length):(e||'');
+let sb=null,SB_UID=null,SB_AUTH_LISTO=false,SB_LISTO=false,PERFIL=null,HAY_DUENO=null,SB_CH=null;
+const SBC={},SBL={};
+const sbMap=c=>SBC[c]||(SBC[c]=new Map());
+function sbEmit(c){(SBL[c]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}})}
+function sbEmitAll(){Object.keys(SBL).forEach(sbEmit)}
+async function sbFetchAll(){const all=[];let from=0;const step=1000;
+  for(;;){const {data,error}=await sb.from('registros').select('col,id,data').order('col').order('id').range(from,from+step-1);if(error)throw error;all.push(...data);if(data.length<step)break;from+=step}
+  Object.values(SBC).forEach(m=>m.clear());all.forEach(r=>sbMap(r.col).set(r.id,r.data))}
+async function sbLoadPerfiles(){const {data,error}=await sb.from('perfiles').select('*');if(error)throw error;
+  PERFIL=(data||[]).find(x=>x.user_id===SB_UID)||null;
+  S.accesos=(data||[]).filter(x=>x.colaborador_id).map(x=>({id:x.colaborador_id,usuario:deEmail(x.email),email:x.email,permisos:x.permisos||{},activo:x.activo,userId:x.user_id,sb:true,ultimoIngreso:x.ultimo_ingreso?Date.parse(x.ultimo_ingreso):0}));
+  SES=PERFIL&&!PERFIL.es_dueno?{colId:PERFIL.colaborador_id}:null;ACC_LISTO=true}
+const sbDb={
+  collection:c=>({
+    doc:id=>({
+      set:async body=>{const m=sbMap(c);let r;
+        if(m.has(id))r=await sb.from('registros').update({data:body},{count:'exact'}).eq('col',c).eq('id',id);
+        else{r=await sb.from('registros').insert({col:c,id,data:body});if(r.error&&r.error.code==='23505')r=await sb.from('registros').update({data:body},{count:'exact'}).eq('col',c).eq('id',id)}
+        if(r.error)throw r.error;if(r.count===0)throw{code:'42501'};
+        m.set(id,body);sbEmit(c)},
+      delete:async()=>{const r=await sb.from('registros').delete({count:'exact'}).eq('col',c).eq('id',id);if(r.error)throw r.error;if(r.count===0)throw{code:'42501'};sbMap(c).delete(id);sbEmit(c)},
+      onSnapshot:(cb)=>{(SBL[c]||(SBL[c]=[])).push(()=>{const d=sbMap(c).get(id);cb({exists:!!d,data:()=>d,metadata:{fromCache:!SB_LISTO}})});if(SB_LISTO)sbEmit(c);return()=>{}}}),
+    onSnapshot:(cb)=>{(SBL[c]||(SBL[c]=[])).push(()=>cb({docs:[...sbMap(c).entries()].map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:!SB_LISTO}}));if(SB_LISTO)sbEmit(c);return()=>{}}}),
+  doc:path=>{const [c,id]=path.split('/');return sbDb.collection(c).doc(id)}};
+const sbAS={
+  upload:async(blob,o={})=>{const t=o.type||blob.type||'application/octet-stream';const ext=(t.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin';const path=uid()+'.'+ext;
+    const {error}=await sb.storage.from('archivos').upload(path,blob,{contentType:t,upsert:false});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
+  delete:async id=>{const {error}=await sb.storage.from('archivos').remove([id]);if(error)throw error}};
+const BURL={},BPEND=new Set();let bT=0;
+function blobUrl(id){if(!id)return'';if(!SBM)return '/_blob/'+encodeURIComponent(id);const u=BURL[id];if(u&&u.exp>Date.now())return u.url;
+  if(!BPEND.has(id)){BPEND.add(id);clearTimeout(bT);bT=setTimeout(sbSign,40)}return u?u.url:''}
+async function sbSign(){const ids=[...BPEND];if(!ids.length||!sb)return;
+  const {data}=await sb.storage.from('archivos').createSignedUrls(ids,6*3600).catch(()=>({data:null}));BPEND.clear();
+  ids.forEach(id=>{const d=(data||[]).find(x=>x.path===id);BURL[id]=d&&d.signedUrl?{url:d.signedUrl,exp:Date.now()+5*3600e3}:{url:'',exp:Date.now()+120e3}});schedule()}
+async function sbFn(body){const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(CDM_SB.url+'/functions/v1/accesos',{method:'POST',headers:{'Content-Type':'application/json',apikey:CDM_SB.key,Authorization:'Bearer '+((session&&session.access_token)||CDM_SB.key)},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.error)throw new Error(j.error||'No se pudo completar. Revise su internet.');return j}
+function sbSubscribe(){if(SB_CH)sb.removeChannel(SB_CH);
+  SB_CH=sb.channel('cdm-'+uid()).on('postgres_changes',{event:'*',schema:'public',table:'registros'},pl=>{
+      if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.col){sbMap(o.col).delete(o.id);sbEmit(o.col)}}
+      else{const r=pl.new;sbMap(r.col).set(r.id,r.data);sbEmit(r.col)}})
+    .on('postgres_changes',{event:'*',schema:'public',table:'perfiles'},()=>{sbResync()})
+    .subscribe(st=>{if(st==='SUBSCRIBED'&&SB_LISTO)sbResync(true)})}
+let resyncing=false;
+async function sbResync(silent){if(!SB_UID||resyncing)return;resyncing=true;try{await sbLoadPerfiles();await sbFetchAll();sbEmitAll()}catch(e){}resyncing=false;schedule()}
+async function sbOnSession(session){const nu=(session&&session.user&&session.user.id)||null;SB_AUTH_LISTO=true;
+  if(nu===SB_UID){schedule();return}
+  SB_UID=nu;PERFIL=null;SB_LISTO=false;SES=null;ACC_LISTO=false;S.accesos=[];Object.values(SBC).forEach(m=>m.clear());sbEmitAll();
+  if(!nu){if(SB_CH){sb.removeChannel(SB_CH);SB_CH=null}estado='cargando';render();return}
+  render();
+  try{await sbLoadPerfiles();await sbFetchAll();SB_LISTO=true;estado='nube';sbEmitAll();sbSubscribe();sb.rpc('registrar_ingreso').then(()=>{},()=>{})}
+  catch(e){console.error(e);estado='error'}
+  route();render()}
+async function initSB(){
+  sb=window.supabase.createClient(CDM_SB.url,CDM_SB.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cdm-sesion'}});
+  db=sbDb;AS=sbAS;ME={listo:true,owner:false,id:null};
+  sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>sbOnSession(session),0)});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SB_LISTO)sbResync(true)});
+  sbFn({accion:'estado'}).then(j=>{HAY_DUENO=!!j.hayDueno;render()}).catch(()=>{HAY_DUENO=true;render()});
+  const {data}=await sb.auth.getSession();await sbOnSession(data.session)}
+
 /* ---------- Acceso: dueño, administradores y usuarios ---------- */
 let U=null,ME={listo:false,owner:false,id:null},ACC_LISTO=false,SES=null,LAST=Date.now();
 const SKEY='cm-sesion',IDLE_MS=60*60*1000;
 try{SES=JSON.parse(sessionStorage.getItem(SKEY)||'null')}catch(e){SES=null}
 function saveSes(){try{SES?sessionStorage.setItem(SKEY,JSON.stringify(SES)):sessionStorage.removeItem(SKEY)}catch(e){}}
 const accDe=id=>S.accesos.find(a=>a.id===id);
-function sesAcceso(){if(!SES)return null;const a=accDe(SES.colId),c=byId('empleados',SES.colId);
+function sesAcceso(){if(SBM){if(!PERFIL||!PERFIL.activo||PERFIL.es_dueno)return null;const c=byId('empleados',PERFIL.colaborador_id);if(!c||c.inactivo||c.tipo==='proveedor')return null;return{id:PERFIL.colaborador_id,permisos:PERFIL.permisos||{},activo:true,usuario:deEmail(PERFIL.email)}}
+  if(!SES)return null;const a=accDe(SES.colId),c=byId('empleados',SES.colId);
   if(!a||a.activo===false||!c||c.inactivo||c.tipo==='proveedor')return null;
   if(a.userId&&ME.id&&a.userId!==ME.id)return null;return a}
 function perm(){
+  if(SBM){if(!PERFIL||!PERFIL.activo)return null;if(PERFIL.es_dueno)return 'dueno';const a=sesAcceso();return a?'usuario':null}
   if(!db)return 'dueno';
   if(ME.owner)return 'dueno';
   if(ME.listo&&!U&&ACC_LISTO&&!S.accesos.length)return 'dueno';
@@ -530,7 +605,7 @@ function can(k){const r=perm();if(r==='dueno')return true;if(!r)return false;con
 function rolLabel(a){const pm=permsDe(a),on=ALLK.filter(k=>pm[k]);if(on.length===ALLK.length)return 'Administrador';const v=PRESET.vendedor;if(on.length===v.length&&v.every(k=>pm[k]))return 'Vendedor';return 'Permisos a medida'}
 const movTipos=()=>Object.keys(TIPOS).filter(k=>can('mov_'+k));
 const actorId=()=>isDueno()?'dueno':(SES&&SES.colId)||'';
-const quien=id=>id==='dueno'?'El dueño':(byId('empleados',id)?.nombre||'Colaborador quitado');
+const quien=(id,nom)=>id==='dueno'?'El dueño':(byId('empleados',id)?.nombre||nom||'Colaborador');
 const SEC_PERM={inventario:()=>can('inv_ver'),archivo:()=>can('arch_ver')||can('arch_inv'),historial:()=>can('hist_ver'),movimientos:()=>movTipos().length>0,caja:()=>can('caja_ver'),balance:()=>can('bal_ver')};
 const allowed=k=>!SEC_PERM[k]||SEC_PERM[k]();
 const firstAllowed=()=>SECS.map(x=>x[0]).find(allowed)||'personal';
@@ -541,6 +616,7 @@ async function hashPass(pw,salt){const te=new TextEncoder();const k=await crypto
 async function verifyPass(pw,a){if(!a||!a.hash||!a.salt)return false;try{return(await hashPass(pw,a.salt))===a.hash}catch(e){return false}}
 let LOGIN_FAIL=0,LOGIN_LOCK=0,gateMsg='';
 function gateState(){
+  if(SBM){if(!SB_AUTH_LISTO)return 'cargando';if(!SB_UID)return HAY_DUENO===false?'setup':HAY_DUENO===null?'cargando':'login';if(!SB_LISTO&&estado!=='error')return 'cargando';return perm()?'ok':'sinacceso'}
   if(!db)return 'ok';
   if(!ME.listo)return 'cargando';
   if(ME.owner)return 'ok';
@@ -552,19 +628,30 @@ function renderGate(st){
   const g=$('#gate'),n=S.negocio||{};document.querySelector('.app').hidden=true;g.hidden=false;if(dlg.open)closeDlg();
   const mark=`<div class="brand"><div class="mark">${esc(initials(n.nombre||'Centro Mando'))}</div><div><b>${esc(n.nombre||'Mi negocio')}</b><small>Centro de mando</small></div></div>`;
   if(st==='cargando'){g.innerHTML=`<div class="gate-card">${mark}<p class="muted">Verificando su acceso…</p></div>`;return}
+  if(st==='sinacceso'){g.innerHTML=`<div class="gate-card">${mark}<h1>Sin acceso</h1><p class="muted">${estado==='error'?'No se pudo conectar con el servidor. Revise su internet e inténtelo de nuevo.':'Su cuenta no tiene acceso al sistema, o el dueño lo desactivó. Hable con el dueño.'}</p><button class="btn" type="button" id="gateOut">Cerrar sesión</button></div>`;$('#gateOut').onclick=()=>logout();return}
+  if(st==='setup'){if(g.querySelector('#setupForm')&&g.contains(document.activeElement))return;
+    g.innerHTML=`<div class="gate-card">${mark}<h1>Bienvenido, Jefe Supremo</h1><p class="muted">Es la primera vez que se abre el sistema. Cree la cuenta del <b>dueño</b>: será la única con todos los permisos y la que crea los accesos de los demás.</p>
+     <form id="setupForm" novalidate><label class="f">Correo del dueño<input type="email" id="suMail" autocomplete="username" placeholder="antonio.encalada.admin@gmail.com"></label>
+     <label class="f">Contraseña (mínimo 8)<input type="password" id="suP1" autocomplete="new-password"></label><label class="f">Repita la contraseña<input type="password" id="suP2" autocomplete="new-password"></label>
+     <p class="ferr" id="suErr" hidden></p><button class="btn primary">Crear cuenta del dueño</button></form>
+     <p class="lock">Use una contraseña distinta a la de su correo y guárdela en un lugar seguro.</p></div>`;return}
   if(g.querySelector('#loginForm')&&g.contains(document.activeElement)){const e=$('#lgErr');if(e){e.textContent=gateMsg;e.hidden=!gateMsg}return}
   const sinUsuarios=!S.accesos.length;
   g.innerHTML=`<div class="gate-card">${mark}<h1>Iniciar sesión</h1>
    <p class="muted">${sinUsuarios?'Este sistema todavía no tiene usuarios creados. Pídale al dueño que le dé acceso desde Colaboradores.':'Ingrese con el usuario y la contraseña que le entregó el dueño.'}</p>
    <form id="loginForm" novalidate autocomplete="on">
-    <label class="f">Usuario<input type="text" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="f">${SBM?'Correo o usuario':'Usuario'}<input type="text" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="f">Contraseña<input type="password" id="lgPass" autocomplete="current-password" required></label>
     <p class="ferr" id="lgErr" ${gateMsg?'':'hidden'}>${esc(gateMsg)}</p>
     <button class="btn primary">Entrar</button>
    </form>
-   <p class="lock">La primera vez que entre, su usuario queda vinculado a su cuenta de Claude. Por seguridad, la sesión se cierra al cerrar la pestaña o tras 1 hora sin uso.</p></div>`;
+   <p class="lock">${SBM?'Por seguridad, la sesión de los colaboradores se cierra tras 1 hora sin uso.':'La primera vez que entre, su usuario queda vinculado a su cuenta de Claude. Por seguridad, la sesión se cierra al cerrar la pestaña o tras 1 hora sin uso.'}</p></div>`;
   setTimeout(()=>$('#lgUser')?.focus(),30)}
 async function doLogin(u,pw){
+  if(SBM){if(!u||!pw)return 'Escriba su correo o usuario y su contraseña.';if(Date.now()<LOGIN_LOCK)return `Demasiados intentos. Espere ${Math.ceil((LOGIN_LOCK-Date.now())/1000)} segundos.`;
+    const {error}=await sb.auth.signInWithPassword({email:aEmail(u),password:pw});
+    if(error){LOGIN_FAIL++;if(LOGIN_FAIL>=5){LOGIN_FAIL=0;LOGIN_LOCK=Date.now()+60000}return /fetch|network/i.test(error.message||'')?'Sin conexión. Revise su internet.':'Correo/usuario o contraseña incorrectos.'}
+    LOGIN_FAIL=0;LAST=Date.now();gateMsg='';mf=blankMov();cur=firstAllowed();return ''}
   if(Date.now()<LOGIN_LOCK)return `Demasiados intentos. Espere ${Math.ceil((LOGIN_LOCK-Date.now())/1000)} segundos.`;
   if(!u||!pw)return 'Escriba su usuario y su contraseña.';
   const a=S.accesos.find(x=>(x.usuario||'').toLowerCase()===u.toLowerCase()),c=a&&byId('empleados',a.id);
@@ -575,25 +662,25 @@ async function doLogin(u,pw){
   put('accesos',a.id,{...a,ultimoIngreso:Date.now(),...(!a.userId&&ME.id?{userId:ME.id}:{})}).catch(()=>{});
   mf=blankMov();cur=firstAllowed();if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
   render();toast(`Hola, ${(c.nombre||'').split(' ')[0]}`);return ''}
-function logout(msg){SES=null;saveSes();gateMsg=msg||'';mf=blankMov();closeDlg();render()}
+function logout(msg){if(SBM){gateMsg=msg||'';mf=blankMov();closeDlg();sb.auth.signOut().catch(()=>{});return}SES=null;saveSes();gateMsg=msg||'';mf=blankMov();closeDlg();render()}
 ['click','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{LAST=Date.now()},true));
-setInterval(()=>{if(SES&&!isDueno()&&Date.now()-LAST>IDLE_MS)logout('Su sesión se cerró por 1 hora sin uso.')},60000);
+setInterval(()=>{if((SES||SBM&&SB_UID)&&!isDueno()&&perm()&&Date.now()-LAST>IDLE_MS)logout('Su sesión se cerró por 1 hora sin uso.')},60000);
 function accesoBlock(e){const a=accDe(e.id),d=isDueno();
   if(!a)return d?`<div class="acc off"><div><b>Sin acceso al sistema</b><small>No puede iniciar sesión.</small></div><button class="btn sm" data-act="accDar" data-id="${e.id}">Dar acceso</button></div>`:'';
-  const est=a.activo===false?'<span class="tag penalizacion">Desactivado</span>':a.userId?'<span class="tag sri-ok">Cuenta vinculada</span>':'<span class="tag plain">Esperando primer ingreso</span>';
+  const est=a.activo===false?'<span class="tag penalizacion">Desactivado</span>':a.sb?(a.ultimoIngreso?'<span class="tag sri-ok">Activo</span>':'<span class="tag plain">Esperando primer ingreso</span>'):a.userId?'<span class="tag sri-ok">Cuenta vinculada</span>':'<span class="tag plain">Esperando primer ingreso</span>';
   return `<div class="acc"><div><span><b>Acceso: ${rolLabel(a)}</b> · usuario <span class="mono">${esc(a.usuario)}</span> ${est}</span><small>${a.ultimoIngreso?'Último ingreso: '+new Date(a.ultimoIngreso).toLocaleString('es-EC'):'Todavía no ha ingresado'}</small></div>${d?`<div class="btnrow"><button class="btn sm" data-act="accEdit" data-id="${e.id}">Cambiar</button><button class="btn sm ghost" data-act="accQuitar" data-id="${e.id}">Quitar acceso</button></div>`:''}</div>`}
 function accForm(e){const a=accDe(e.id),pm=a?permsDe(a):Object.fromEntries(PRESET.vendedor.map(k=>[k,true]));
   const sug=(e.nombre||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/\s+/).slice(0,2).join('.').replace(/[^a-z0-9._-]/g,'');
   openView(`<header><h2>${a?'Acceso de ':'Dar acceso a '}${esc(e.nombre)}</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></header>
   <form id="accF" novalidate style="display:flex;flex-direction:column;gap:12px">
-   <p class="muted" style="margin:0;font-size:13.5px">Marque solo lo que esta persona necesita. Crear o cambiar accesos es siempre solo del dueño. Para que pueda entrar, compártale también el sistema como Editor y entréguele la contraseña en persona.</p>
+   <p class="muted" style="margin:0;font-size:13.5px">Marque solo lo que esta persona necesita. Crear o cambiar accesos es siempre solo del dueño. ${SBM?'Entréguele en persona su usuario (o correo) y la contraseña.':'Para que pueda entrar, compártale también el sistema como Editor y entréguele la contraseña en persona.'}</p>
    <div class="fgrid">
     <label class="f">Usuario o correo *<input type="text" id="ac_user" value="${esc(a?a.usuario:sug)}" autocapitalize="none" spellcheck="false" placeholder="Ej. maria.lopez o su correo"></label>
     <span></span>
     <label class="f">${a?'Nueva contraseña (vacío = no cambiar)':'Contraseña *'}<input type="password" id="ac_p1" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
     <label class="f">Repita la contraseña${a?'':' *'}<input type="password" id="ac_p2" autocomplete="new-password"></label>
     ${a?`<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="ac_act" ${a.activo!==false?'checked':''}> Acceso activo (si lo desmarca, no podrá ingresar)</label>`:''}
-    ${a&&a.userId?`<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="ac_desv"> Desvincular de su cuenta de Claude (si cambió de cuenta; se vuelve a vincular en su próximo ingreso)</label>`:''}
+    ${a&&a.userId&&!SBM?`<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="ac_desv"> Desvincular de su cuenta de Claude (si cambió de cuenta; se vuelve a vincular en su próximo ingreso)</label>`:''}
    </div>
    <div class="permtop"><b>Permisos</b><div class="chips"><button type="button" class="chip" data-preset="vendedor">Vendedor</button><button type="button" class="chip" data-preset="admin">Todo</button><button type="button" class="chip" data-preset="nada">Nada</button></div></div>
    <div class="permgrid">${PERMS.map(([g,ks])=>`<fieldset><legend>${g}</legend>${ks.map(([k,l])=>`<label class="chk"><input type="checkbox" name="perm" value="${k}" ${pm[k]?'checked':''}> <span>${esc(l)}</span></label>`).join('')}</fieldset>`).join('')}</div>
@@ -607,6 +694,14 @@ function accForm(e){const a=accDe(e.id),pm=a?permsDe(a):Object.fromEntries(PRESE
   F.addEventListener('click',ev=>{const b=ev.target.closest('[data-preset]');if(!b)return;const on=new Set(PRESET[b.dataset.preset]);F.querySelectorAll('input[name=perm]').forEach(x=>x.checked=on.has(x.value))});
   F.onsubmit=async ev=>{ev.preventDefault();const er=$('#acErr'),bad=m=>{er.textContent=m;er.hidden=false};
     const u=$('#ac_user').value.trim().toLowerCase(),p1=$('#ac_p1').value,p2=$('#ac_p2').value;
+    if(SBM){const em=aEmail(u);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return bad('Escriba un correo válido o un usuario sin espacios.');
+      if(S.accesos.some(x=>x.id!==e.id&&(x.email||'')===em))return bad('Ese usuario ya lo tiene otra persona.');
+      if((!a||p1)&&p1.length<6)return bad('La contraseña debe tener al menos 6 caracteres.');if((!a||p1)&&p1!==p2)return bad('Las contraseñas no coinciden.');
+      const permisos={};F.querySelectorAll('input[name=perm]').forEach(x=>{if(x.checked)permisos[x.value]=true});
+      const btn=F.querySelector('.primary');btn.disabled=true;btn.textContent='Guardando…';
+      try{await sbFn({accion:'guardar',colaborador_id:e.id,email:em,password:p1||'',permisos,activo:a?$('#ac_act').checked:true});await sbResync(true)}
+      catch(err){btn.disabled=false;btn.textContent=a?'Guardar cambios':'Crear acceso';return bad(err.message)}
+      closeDlg();toast(a?'Acceso actualizado':`Acceso creado: entregue a ${(e.nombre||'').split(' ')[0]} su usuario y contraseña`);return}
     if(!(window.crypto&&crypto.subtle))return bad('Este navegador no permite guardar contraseñas de forma segura. Abra el sistema desde claude.ai.');
     if(!/^[a-z0-9._@+-]{3,60}$/.test(u))return bad('El usuario debe tener de 3 a 60 letras, números o un correo, sin espacios ni tildes.');
     if(S.accesos.some(x=>x.id!==e.id&&(x.usuario||'').toLowerCase()===u))return bad('Ese usuario ya lo tiene otra persona.');
@@ -629,7 +724,7 @@ function novForm(){const ps=[...S.productos].sort((a,b)=>(a.nombre||'').localeCo
    values:{tipo:NOV_TIPOS[0],fecha:today()},
    submit:async v=>{await put('novedades',uid(),{...v,cantidad:num(v.cantidad),monto:num(v.monto),estado:'pendiente',creadoPor:actorId(),creado:Date.now()});toast('Novedad enviada al dueño')}})}
 function novCard(n,acc){const pr=n.productoId&&byId('productos',n.productoId);
-  return `<div class="nov"><div class="nh"><span><span class="tag ${n.estado==='pendiente'?'low':n.estado==='resuelta'?'sri-ok':'plain'}">${n.estado==='pendiente'?'Por revisar':n.estado==='resuelta'?'Resuelta':'Descartada'}</span> <b>${esc(n.tipo)}</b></span><span class="muted">${fDate(n.fecha)} · ${esc(quien(n.creadoPor))}</span></div>
+  return `<div class="nov"><div class="nh"><span><span class="tag ${n.estado==='pendiente'?'low':n.estado==='resuelta'?'sri-ok':'plain'}">${n.estado==='pendiente'?'Por revisar':n.estado==='resuelta'?'Resuelta':'Descartada'}</span> <b>${esc(n.tipo)}</b></span><span class="muted">${fDate(n.fecha)} · ${esc(quien(n.creadoPor,n.creadoPorNombre))}</span></div>
    <p>${esc(n.descripcion)}</p>${pr||num(n.monto)?`<p class="muted" style="font-size:13px">${pr?esc(pr.nombre)+(num(n.cantidad)?' × '+num(n.cantidad):''):''}${pr&&num(n.monto)?' · ':''}${num(n.monto)?money(n.monto):''}</p>`:''}
    ${n.movId&&byId('movimientos',n.movId)?`<p class="muted" style="font-size:12.5px">Registrada como ${esc(byId('movimientos',n.movId).documento||'movimiento')}</p>`:''}
    ${acc&&n.estado==='pendiente'?`<div class="btnrow"><button class="btn sm primary" data-act="novMov" data-id="${n.id}">Registrar movimiento</button><button class="btn sm" data-act="novOk" data-id="${n.id}">Marcar resuelta</button><button class="btn sm ghost" data-act="novNo" data-id="${n.id}">Descartar</button></div>`:''}</div>`}
@@ -640,7 +735,7 @@ function verNovedades(){const pend=novPend().sort((a,b)=>(a.creado||0)-(b.creado
 async function novEstado(id,estado,extra={}){const n=byId('novedades',id);if(!n)return;await put('novedades',id,{...n,estado,resueltaPor:actorId(),resuelta:Date.now(),...extra}).catch(()=>{})}
 function novAMov(n){const pr=n.productoId&&byId('productos',n.productoId);const t=n.tipo.startsWith('Producto')&&pr?'merma':'gasto';
   if(!can('mov_'+t)){toast('Su usuario no puede registrar ese tipo de movimiento');return}
-  mf=blankMov(t);mf.novId=n.id;mf.fecha=n.fecha||today();mf.notas=`Novedad reportada por ${quien(n.creadoPor)}: ${n.descripcion}`;
+  mf=blankMov(t);mf.novId=n.id;mf.fecha=n.fecha||today();mf.notas=`Novedad reportada por ${quien(n.creadoPor,n.creadoPorNombre)}: ${n.descripcion}`;
   if(t==='merma'){mf.items=[{...blankItem(),productoId:pr.id,cantidad:String(num(n.cantidad)||1),precioUnit:String(num(pr.costo))}];mf.motivo=MOTIVOS[0]}
   else{mf.cantidad='1';mf.precioUnit=num(n.monto)?String(num(n.monto)):'';mf.concepto=n.tipo.startsWith('Faltante')?'Faltante de caja':n.descripcion.slice(0,80);mf.catEgreso='Otro egreso'}
   closeDlg();go('movimientos');window.scrollTo(0,0)}
@@ -701,9 +796,9 @@ function contratoBlock(e){const l=CONTRATO_L[e.tipo||'empleado']||'Contrato',c=e
   if(upBusy===e.id)return `<div class="contrato"><span class="ic">PDF</span><div class="cb"><b>${l}</b><small>Subiendo…</small></div></div>`;
   const pick=AS?`<label class="btn sm" for="cf_${e.id}">${c?'Reemplazar':'＋ Adjuntar '+l.toLowerCase()+' (PDF)'}<input class="fhid" type="file" id="cf_${e.id}" data-contrato="${e.id}" accept="application/pdf,.pdf"></label>`:'';
   if(!c)return pick?`<div class="contrato vacio">${pick}</div>`:'';
-  return `<div class="contrato"><span class="ic">PDF</span><div class="cb"><b>${l}</b><small>${esc(c.nombre||'')}${c.bytes?' · '+kb(c.bytes):''}</small></div><button type="button" class="btn sm" data-act="preview" data-u="${esc('/_blob/'+encodeURIComponent(c.id))}" data-n="${esc(c.nombre||'Contrato')}" data-t="${esc('application/pdf')}">Ver</button>${pick}</div>`}
+  return `<div class="contrato"><span class="ic">PDF</span><div class="cb"><b>${l}</b><small>${esc(c.nombre||'')}${c.bytes?' · '+kb(c.bytes):''}</small></div><button type="button" class="btn sm" data-act="preview" data-u="${esc(blobUrl(c.id))}" data-n="${esc(c.nombre||'Contrato')}" data-t="${esc('application/pdf')}">Ver</button>${pick}</div>`}
 let fotoBusy='';
-const fotoUrl=p=>p&&p.foto&&p.foto.id?'/_blob/'+encodeURIComponent(p.foto.id):'';
+const fotoUrl=p=>p&&p.foto&&p.foto.id?blobUrl(p.foto.id):'';
 function fotoBlock(p){const u=fotoUrl(p);
   if(fotoBusy===p.id)return `<div class="pfoto vacia"><span>Subiendo foto…</span></div>`;
   const pick=lbl=>AS?`<label class="btn sm" for="pf_${p.id}">${lbl}<input class="fhid" type="file" id="pf_${p.id}" data-foto="${p.id}" accept="image/jpeg,image/png,image/webp"></label>`:'';
@@ -1012,7 +1107,7 @@ function docsPanel(){
   return `<section class="panel docs"><div class="docs-h"><div><h2>Documentos del negocio</h2><p class="sub" style="margin-bottom:0">Permisos, contratos, RUC y todo lo que necesite tener respaldado.</p></div>${addBtn}</div>${note}
    ${alerta?`<div class="banner">${alerta} documento(s) vencido(s) o por vencer en los próximos 30 días.</div>`:''}
    ${docs.length?`<div class="bar"><input type="search" id="qDoc" class="grow" data-live="1" placeholder="Buscar por nombre o descripción" value="${esc(UI.qDoc)}"></div>${cats.length?`<div class="chips"><button class="chip" aria-pressed="${!UI.catDoc}" data-act="catDoc" data-v="">Todos (${docs.length})</button>${cats.map(c=>`<button class="chip" aria-pressed="${UI.catDoc===c}" data-act="catDoc" data-v="${esc(c)}">${esc(c)} (${docs.filter(d=>d.categoria===c).length})</button>`).join('')}</div>`:''}`:''}
-   ${!docs.length?(loadingNote()||emptyState('Aún no hay documentos archivados','Suba el PDF o una foto de cada permiso, contrato o certificado, con su nombre y una descripción.',addBtn)):!list.length?emptyState('Sin resultados','Ningún documento coincide con la búsqueda.'):`<div class="doclist">${list.map(d=>{const pdf=d.archivoTipo==='application/pdf';return `<article class="doc"><span class="ic ${pdf?'':'img'}">${pdf?'PDF':'FOTO'}</span><div class="doc-b"><div class="doc-t"><h3>${esc(d.nombre)}</h3>${d.categoria?`<span class="tag plain">${esc(d.categoria)}</span>`:''}${venc(d)}</div>${d.descripcion?`<p>${esc(d.descripcion)}</p>`:''}<small class="muted">${esc(d.archivoNombre||'')}${d.archivoBytes?' · '+kb(d.archivoBytes):''}${d.subido?' · subido el '+fDate(isoD(new Date(d.subido))):''}</small></div><div class="btnrow doc-a">${d.archivo?`<button type="button" class="btn sm primary" data-act="preview" data-u="${esc('/_blob/'+encodeURIComponent(d.archivo))}" data-n="${esc(d.nombre||d.archivoNombre||'Documento')}" data-t="${esc(d.archivoTipo||'application/pdf')}">Ver</button>`:''}${AS?`<button class="btn sm" data-act="editDoc" data-id="${d.id}">Editar</button><button class="btn sm ghost" data-act="delDoc" data-id="${d.id}">Borrar</button>`:''}</div></article>`}).join('')}</div>`}
+   ${!docs.length?(loadingNote()||emptyState('Aún no hay documentos archivados','Suba el PDF o una foto de cada permiso, contrato o certificado, con su nombre y una descripción.',addBtn)):!list.length?emptyState('Sin resultados','Ningún documento coincide con la búsqueda.'):`<div class="doclist">${list.map(d=>{const pdf=d.archivoTipo==='application/pdf';return `<article class="doc"><span class="ic ${pdf?'':'img'}">${pdf?'PDF':'FOTO'}</span><div class="doc-b"><div class="doc-t"><h3>${esc(d.nombre)}</h3>${d.categoria?`<span class="tag plain">${esc(d.categoria)}</span>`:''}${venc(d)}</div>${d.descripcion?`<p>${esc(d.descripcion)}</p>`:''}<small class="muted">${esc(d.archivoNombre||'')}${d.archivoBytes?' · '+kb(d.archivoBytes):''}${d.subido?' · subido el '+fDate(isoD(new Date(d.subido))):''}</small></div><div class="btnrow doc-a">${d.archivo?`<button type="button" class="btn sm primary" data-act="preview" data-u="${esc(blobUrl(d.archivo))}" data-n="${esc(d.nombre||d.archivoNombre||'Documento')}" data-t="${esc(d.archivoTipo||'application/pdf')}">Ver</button>`:''}${AS?`<button class="btn sm" data-act="editDoc" data-id="${d.id}">Editar</button><button class="btn sm ghost" data-act="delDoc" data-id="${d.id}">Borrar</button>`:''}</div></article>`}).join('')}</div>`}
   </section>`;
 }
 function docForm(d){
@@ -1096,7 +1191,7 @@ function sriBlock(v){
   if(!has)return `<div class="sri"><h3>Factura oficial del SRI</h3><p>Adjunte el PDF autorizado que descargó del SRI para tenerlo junto a esta venta.</p>${noCap}${pick?`<div class="bar">${pick}</div>`:''}<p class="ferr" id="sriErr" hidden></p></div>`;
   return `<div class="sri ok"><h3>Factura oficial del SRI</h3>
     <div class="file"><span class="ic">PDF</span><div><b>${esc(v.pdfNombre||'Factura SRI.pdf')}</b><p>${v.pdfSubido?'Subido el '+fDate(isoD(new Date(v.pdfSubido))):''}${v.pdfBytes?' · '+Math.max(1,Math.round(v.pdfBytes/1024))+' KB':''}</p></div></div>
-    <div class="bar"><button type="button" class="btn sm primary" data-act="preview" data-u="${esc('/_blob/'+encodeURIComponent(v.pdfSri))}" data-n="${esc(v.pdfNombre||'Factura SRI')}" data-t="${esc('application/pdf')}" data-back="venta" data-id="${v.id}">Ver factura SRI</button>${pick}${AS?(sriConfirm===v.id?`<button type="button" class="btn sm bad" data-act="sriQuitarSi" data-id="${v.id}">Sí, quitar el PDF</button><button type="button" class="btn sm ghost" data-act="sriQuitarNo" data-id="${v.id}">No</button>`:`<button type="button" class="btn sm ghost" data-act="sriQuitar" data-id="${v.id}">Quitar</button>`):''}</div>
+    <div class="bar"><button type="button" class="btn sm primary" data-act="preview" data-u="${esc(blobUrl(v.pdfSri))}" data-n="${esc(v.pdfNombre||'Factura SRI')}" data-t="${esc('application/pdf')}" data-back="venta" data-id="${v.id}">Ver factura SRI</button>${pick}${AS?(sriConfirm===v.id?`<button type="button" class="btn sm bad" data-act="sriQuitarSi" data-id="${v.id}">Sí, quitar el PDF</button><button type="button" class="btn sm ghost" data-act="sriQuitarNo" data-id="${v.id}">No</button>`:`<button type="button" class="btn sm ghost" data-act="sriQuitar" data-id="${v.id}">Quitar</button>`):''}</div>
     <p class="ferr" id="sriErr" hidden></p></div>`;
 }
 function sriErrMsg(e){const c=e&&e.code;if(c==='too_large')return'El PDF pesa más de 20 MB. Descárguelo de nuevo o comprímalo.';if(c==='unsupported_type')return'Ese archivo no es un PDF válido.';if(c==='quota_or_state')return'Se llenó el espacio para archivos de esta página.';if(c==='rate_limited')return'Espere un momento y vuelva a intentarlo.';return'No se pudo subir el PDF. Inténtelo de nuevo.'}
@@ -1163,7 +1258,7 @@ function showMov(m){
   ${m.origen==='nomina'?`<dt>Personal</dt><dd>Pago de sueldo registrado desde Colaboradores</dd>`:''}
   ${m.ajusteId?`<dt>Personal</dt><dd>Bono a un empleado, registrado desde la sección Colaboradores</dd>`:''}
   ${m.notas?`<dt>Notas</dt><dd>${esc(m.notas)}</dd>`:''}
-  <dt>Registrado</dt><dd class="mono">${m.creado?new Date(m.creado).toLocaleString('es-EC'):'—'}${m.editado?' · editado':''}</dd>${m.creadoPor?`<dt>Registrado por</dt><dd>${esc(quien(m.creadoPor))}</dd>`:''}</dl>
+  <dt>Registrado</dt><dd class="mono">${m.creado?new Date(m.creado).toLocaleString('es-EC'):'—'}${m.editado?' · editado':''}</dd>${m.creadoPor?`<dt>Registrado por</dt><dd>${esc(quien(m.creadoPor,m.creadoPorNombre))}</dd>`:''}</dl>
   ${`<footer><button type="button" class="btn bad" data-act="delMov" data-id="${m.id}">Eliminar</button>${m.tipo==='venta'?`<button type="button" class="btn" data-act="factura" data-id="${m.id}">${m.pdfSri?'Ver venta y factura SRI':'Ver venta / subir factura SRI'}</button>`:''}<button type="button" class="btn primary" data-act="editMov" data-id="${m.id}">Editar</button></footer>`}`);
 }
 
@@ -1650,7 +1745,7 @@ function showInv(i){const a=i.archivo;
   openView(`<header><h2>${esc(i.concepto)}</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></header>
   <div class="big">${money(i.monto)}</div>
   <dl class="dl"><dt>Categoría</dt><dd>${esc(i.categoria||'Otro')}</dd><dt>Fecha</dt><dd>${fDate(i.fecha)}</dd>${i.proveedor?`<dt>Proveedor</dt><dd>${esc(i.proveedor)}</dd>`:''}${i.nota?`<dt>Nota</dt><dd>${esc(i.nota)}</dd>`:''}</dl>
-  <div class="sri ${a?'ok':''}"><h3>Comprobante</h3>${invBusy===i.id?'<p>Subiendo…</p>':a?`<div class="file"><span class="ic">${a.tipo==='application/pdf'?'PDF':'FOTO'}</span><div><b>${esc(a.nombre||'Comprobante')}</b><p>${a.bytes?kb(a.bytes):''}</p></div></div><div class="bar"><button type="button" class="btn sm primary" data-act="preview" data-u="${esc('/_blob/'+encodeURIComponent(a.id))}" data-n="${esc(a.nombre||'Comprobante')}" data-t="${esc(a.tipo||'application/pdf')}" data-back="inv" data-id="${i.id}">Ver</button>${AS?`<label class="btn sm" for="invFile">Reemplazar<input type="file" id="invFile" data-id="${i.id}" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"></label>`:''}</div>`:AS?`<p>Factura o recibo de esta inversión (PDF o foto).</p><div class="bar"><label class="btn sm primary" for="invFile">Subir comprobante<input type="file" id="invFile" data-id="${i.id}" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"></label></div>`:'<p>Sin comprobante.</p>'}</div>
+  <div class="sri ${a?'ok':''}"><h3>Comprobante</h3>${invBusy===i.id?'<p>Subiendo…</p>':a?`<div class="file"><span class="ic">${a.tipo==='application/pdf'?'PDF':'FOTO'}</span><div><b>${esc(a.nombre||'Comprobante')}</b><p>${a.bytes?kb(a.bytes):''}</p></div></div><div class="bar"><button type="button" class="btn sm primary" data-act="preview" data-u="${esc(blobUrl(a.id))}" data-n="${esc(a.nombre||'Comprobante')}" data-t="${esc(a.tipo||'application/pdf')}" data-back="inv" data-id="${i.id}">Ver</button>${AS?`<label class="btn sm" for="invFile">Reemplazar<input type="file" id="invFile" data-id="${i.id}" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"></label>`:''}</div>`:AS?`<p>Factura o recibo de esta inversión (PDF o foto).</p><div class="bar"><label class="btn sm primary" for="invFile">Subir comprobante<input type="file" id="invFile" data-id="${i.id}" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"></label></div>`:'<p>Sin comprobante.</p>'}</div>
   <footer><button type="button" class="btn bad" data-act="delInv" data-id="${i.id}">Eliminar</button><button type="button" class="btn" data-act="editInv" data-id="${i.id}">Editar</button><button type="button" class="btn primary" data-close>Listo</button></footer>`)}
 document.getElementById('dlg').addEventListener('change',async e=>{const el=e.target;if(el.id!=='invFile'||!el.files||!el.files[0]||!AS)return;
   const f=el.files[0],id=el.dataset.id,i=byId('inversiones',id);if(!i)return;const type=docType(f);if(!type){toast('Solo se aceptan PDF o fotos');return}
@@ -1788,12 +1883,12 @@ document.addEventListener('click',async e=>{
     case'novOk':await novEstado(id,'resuelta');verNovedades();toast('Novedad marcada como resuelta');break;
     case'novNo':await novEstado(id,'descartada');verNovedades();toast('Novedad descartada');break;
     case'accDar':case'accEdit':{const em=byId('empleados',id);if(em)accForm(em);break}
-    case'accQuitar':{const em=byId('empleados',id);if(!em)break;openConfirm('Quitar acceso',`${em.nombre} ya no podrá iniciar sesión. Sus registros se conservan. Si además quiere que deje de ver los datos, quítelo también en el botón Compartir de Claude.`,'Quitar acceso',async()=>{await removeDoc('accesos',id);toast('Acceso quitado')});break}
+    case'accQuitar':{const em=byId('empleados',id);if(!em)break;openConfirm('Quitar acceso',`${em.nombre} ya no podrá iniciar sesión. Sus registros se conservan. Si además quiere que deje de ver los datos, quítelo también en el botón Compartir de Claude.`,'Quitar acceso',async()=>{if(SBM){try{await sbFn({accion:'eliminar',colaborador_id:id});await sbResync(true)}catch(err){toast(err.message);return}}else await removeDoc('accesos',id);toast('Acceso quitado')});break}
     case'addEmp':empForm();break;
     case'editEmp':empForm(byId('empleados',id));break;
     case'bono':adjForm(byId('empleados',id),'bono');break;
     case'penal':adjForm(byId('empleados',id),'penalizacion');break;
-    case'delEmp':{const em=byId('empleados',id);if(!em)break;if(em.tipo==='socio'){openConfirm('Quitar socio',`Se quitará a ${em.nombre} y sus tareas asignadas. Lo que le pagó se queda en el historial.`,'Quitar',async()=>{if(accDe(id))await removeDoc('accesos',id);await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Socio quitado')});break}if(em.tipo==='proveedor'){openConfirm('Quitar proveedor',`Se quitará a ${em.nombre} de sus colaboradores. Las compras que le hizo se quedan en el historial.`,'Quitar proveedor',async()=>{await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Proveedor quitado')});break}openConfirm('Quitar empleado',`Se borrará a ${em.nombre} y su historial de premios y castigos. Los bonos ya anotados como egreso se quedan en el balance, porque ese dinero sí salió. No se puede deshacer.`,'Quitar empleado',async()=>{for(const a of S.ajustes.filter(a=>a.empleadoId===id))await removeDoc('ajustes',a.id);if(accDe(id))await removeDoc('accesos',id);await removeDoc('empleados',id);toast('Empleado quitado')});break}
+    case'delEmp':{const em=byId('empleados',id);if(!em)break;if(em.tipo==='socio'){openConfirm('Quitar socio',`Se quitará a ${em.nombre} y sus tareas asignadas. Lo que le pagó se queda en el historial.`,'Quitar',async()=>{if(accDe(id)){if(SBM)await sbFn({accion:'eliminar',colaborador_id:id}).catch(()=>{});else await removeDoc('accesos',id)}await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Socio quitado')});break}if(em.tipo==='proveedor'){openConfirm('Quitar proveedor',`Se quitará a ${em.nombre} de sus colaboradores. Las compras que le hizo se quedan en el historial.`,'Quitar proveedor',async()=>{await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Proveedor quitado')});break}openConfirm('Quitar empleado',`Se borrará a ${em.nombre} y su historial de premios y castigos. Los bonos ya anotados como egreso se quedan en el balance, porque ese dinero sí salió. No se puede deshacer.`,'Quitar empleado',async()=>{for(const a of S.ajustes.filter(a=>a.empleadoId===id))await removeDoc('ajustes',a.id);if(accDe(id)){if(SBM)await sbFn({accion:'eliminar',colaborador_id:id}).catch(()=>{});else await removeDoc('accesos',id)}await removeDoc('empleados',id);toast('Empleado quitado')});break}
     case'delAdj':{e.preventDefault();const a=byId('ajustes',id);const linked=a&&a.movId&&byId('movimientos',a.movId);openConfirm('Borrar registro',linked?`Se borrará este bono y también su egreso de ${money(linked.total)} en el balance.`:'Se borrará este premio o castigo del historial.','Borrar',async()=>{if(linked)await removeDoc('movimientos',linked.id);await removeDoc('ajustes',id);toast('Registro borrado')});break}
     case'addProd':prodForm();break;
     case'editProd':prodForm(byId('productos',id));break;
@@ -1835,7 +1930,8 @@ document.addEventListener('click',async e=>{
     case'addSocio':socioForm();break;
     case'editSocio':socioForm(byId('empleados',id));break;
     case'pagarSocio':{const pp=byId('empleados',id);if(pp)pagarSocioForm(pp);break}
-    case'tareaToggle':await setTareas(id,ts=>ts.map(t=>t.id===v?{...t,hecha:!t.hecha,hechaEn:!t.hecha?Date.now():null}:t));break;
+    case'tareaToggle':if(SBM&&!can('col_gest')){const em=byId('empleados',id),t=(em?.tareas||[]).find(x=>x.id===v);if(t){const {error}=await sb.rpc('marcar_tarea',{emp_id:id,tarea_id:v,hecha:!t.hecha});if(error)toast(errMsg(error))}break}
+      await setTareas(id,ts=>ts.map(t=>t.id===v?{...t,hecha:!t.hecha,hechaEn:!t.hecha?Date.now():null}:t));break;
     case'tareaDel':await setTareas(id,ts=>ts.filter(t=>t.id!==v));toast('Tarea borrada');break;
     case'editProv':provForm(byId('empleados',id));break;
     case'compraProv':{const pv=byId('empleados',id);if(!pv)break;mf=blankMov('compra');mf.proveedor=pv.nombre;go('movimientos');window.scrollTo(0,0);break}
@@ -1900,7 +1996,14 @@ $('#view').addEventListener('submit',async e=>{
 });
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f){e.target.blur()}});
 
-$('#gate').addEventListener('submit',async e=>{if(e.target.id!=='loginForm')return;e.preventDefault();
+$('#gate').addEventListener('submit',async e=>{
+  if(e.target.id==='setupForm'){e.preventDefault();const er=$('#suErr'),btn=e.target.querySelector('.primary'),bad=m=>{er.textContent=m;er.hidden=false};
+    const mail=$('#suMail').value.trim().toLowerCase(),p1=$('#suP1').value,p2=$('#suP2').value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return bad('Escriba un correo válido.');if(p1.length<8)return bad('La contraseña debe tener al menos 8 caracteres.');if(p1!==p2)return bad('Las contraseñas no coinciden.');
+    btn.disabled=true;btn.textContent='Creando…';
+    try{await sbFn({accion:'crear_dueno',email:mail,password:p1});HAY_DUENO=true;const {error}=await sb.auth.signInWithPassword({email:mail,password:p1});if(error)throw error;toast('Cuenta del dueño creada')}
+    catch(err){btn.disabled=false;btn.textContent='Crear cuenta del dueño';bad(err.message||'No se pudo crear la cuenta.')}return}
+  if(e.target.id!=='loginForm')return;e.preventDefault();
   const btn=e.target.querySelector('.primary'),er=$('#lgErr');btn.disabled=true;btn.textContent='Verificando…';
   const msg=await doLogin(($('#lgUser')?.value||'').trim(),$('#lgPass')?.value||'');
   if(msg){gateMsg='';er.textContent=msg;er.hidden=false;btn.disabled=false;btn.textContent='Entrar';$('#lgPass').value='';$('#lgPass').focus()}});
@@ -1911,6 +2014,12 @@ window.addEventListener('hashchange',()=>{route();deferred=false;render();window
 /* ---------- Inicio ---------- */
 async function init(){
   route();render();
+  if(SBM){await initSB();const pending=new Set([...COLS.filter(c=>c!=='accesos'),'negocio','caja']);
+    const done=(k,snap)=>{if(!snap.metadata.fromCache){pending.delete(k);if(!pending.size&&estado!=='error')estado='nube'}schedule()};
+    COLS.filter(c=>c!=='accesos').forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));done(c,s)}));
+    db.doc('config/negocio').onSnapshot(s=>{S.negocio=s.exists?{...s.data()}:{};done('negocio',s)});
+    db.doc('config/caja').onSnapshot(s=>{S.caja=s.exists?{...s.data()}:{};done('caja',s)});
+    return}
   (async()=>{try{U=(window.claude&&typeof claude.use==='function')?await claude.use('user'):null}catch(e){U=null}
     try{const me=U?await U.me():null;ME={listo:true,owner:!!(me&&me.isOwner),id:(me&&me.id)||null}}catch(e){ME={listo:true,owner:false,id:null}}
     route();schedule()})();

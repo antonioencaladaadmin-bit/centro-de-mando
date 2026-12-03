@@ -3,10 +3,11 @@
 Sistema administrativo del negocio: colaboradores, inventario, ventas, archivo, caja y balance.
 Es una **aplicación web instalable (PWA)**: funciona en Windows, Android y en cualquier navegador.
 
-## Estado actual: versión de prueba
+## Cómo funciona
 
-- Sin servidor todavía: los datos se guardan **solo en el dispositivo** (modo local). No usar con datos reales.
-- Siguiente etapa: conectar **Supabase** (base de datos, archivos, usuarios y permisos reales).
+- **Datos, usuarios y archivos:** Supabase (proyecto *Sistema de Mando*).
+- **Permisos reales:** el servidor (reglas RLS) decide qué puede ver y cambiar cada persona, según el checklist de permisos que el dueño marca en *Colaboradores*.
+- **Primer uso:** la app pide crear la **cuenta del dueño**. Después, solo el dueño crea los accesos de los demás.
 
 ## Instalarla
 
