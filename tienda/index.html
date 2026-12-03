@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Airsoft.ec Importaciones · Equipo de airsoft en Quito</title>
+<meta name="description" content="Réplicas, accesorios y equipo de airsoft importado. Envíos a todo Ecuador por Servientrega y entregas en Quito. Pedidos por WhatsApp.">
+<meta name="theme-color" content="#1B1E14">
+<meta property="og:title" content="Airsoft.ec Importaciones">
+<meta property="og:description" content="Equipo de airsoft importado. Envíos a todo Ecuador. Pedidos por WhatsApp.">
+<meta property="og:image" content="../marca/logo-claro.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --oscuro:#1B1E14;--oscuro2:#262A1D;--oliva:#4B5320;--oliva2:#5E6830;--arena:#D8C99B;--arena-claro:#F3EFE3;--papel:#FBF9F3;
+  --tinta:#1B1E14;--suave:#5F6352;--linea:#DCD5C0;--naranja:#E07B24;--naranja-osc:#B85F12;--wa:#1E9E4E;--wa-osc:#167A3B;
+  --ok:#2F6B2A;--ok-bg:#E3EED7;--no:#9B2C1F;--no-bg:#F5DDD7;
+  --f-tit:'Anton',Impact,'Arial Narrow',sans-serif;--f:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:14px;--sombra:0 10px 30px rgba(27,30,20,.10);color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--arena-claro);color:var(--tinta);font:15.5px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-tit);font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0;text-wrap:balance}
+.eyebrow{font:800 12px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--naranja)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;border:0;font:700 15px/1 var(--f);text-decoration:none;cursor:pointer;transition:background .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.wa{background:var(--wa);color:#fff}.btn.wa:hover{background:var(--wa-osc)}
+.btn.na{background:var(--naranja);color:#1B1E14}.btn.na:hover{background:#F08D38}
+.btn.ln{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+svg.i{width:20px;height:20px;flex:none}
+
+/* Cabecera */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--oscuro);color:var(--arena);border-bottom:1px solid #2F3424}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--oscuro);z-index:31}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.top .logo{height:38px;width:auto}
+.top nav{margin-left:auto;display:flex;gap:4px}
+.top nav a{color:#E9E1C8;text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:8px}
+.top nav a:hover{background:#2C3122}
+.top .btn.wa{min-height:40px;padding:0 14px;font-size:14px}
+.menu-btn{display:none;margin-left:auto;background:none;border:0;color:var(--arena);width:44px;height:44px;border-radius:10px;cursor:pointer}
+@media (max-width:860px){
+  .top nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;background:var(--oscuro);padding:8px max(16px,env(safe-area-inset-left,0px)) 14px;border-bottom:1px solid #2F3424}
+  .top nav.open{display:flex}
+  .top nav a{padding:12px}
+  .menu-btn{display:grid;place-items:center}
+  .top .btn.wa{display:none}
+  .top .logo{height:32px}
+}
+
+/* Portada */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#5E6830 0%,transparent 60%),linear-gradient(160deg,#2A2F1E,#1B1E14 70%);color:#F1EAD4;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'%3E%3Cpath d='M14 0h28l14 24-14 24H14L0 24z' fill='none' stroke='%23D8C99B' stroke-width='1.2'/%3E%3C/svg%3E")}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-block:64px 56px}
+.hero h1{font-size:clamp(40px,6.4vw,72px);color:var(--arena);margin:14px 0 16px}
+.hero h1 span{color:var(--naranja)}
+.hero p.lead{font-size:17.5px;color:#D9D2BA;max-width:56ch;margin:0 0 26px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.queeses{background:rgba(216,201,155,.07);border:1px solid rgba(216,201,155,.22);border-radius:var(--r);padding:22px}
+.queeses h2{font-size:26px;color:var(--arena);margin-bottom:12px}
+.queeses ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.queeses li{display:flex;gap:12px;font-size:14.5px;color:#E6DFC6}
+.queeses li b{color:#fff}
+.queeses .dot{flex:none;width:28px;height:28px;border-radius:8px;background:var(--oliva);display:grid;place-items:center;color:var(--arena);font:800 13px var(--f)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-block:44px 40px;gap:28px}}
+
+/* Franja de confianza */
+.franja{background:var(--oliva);color:#F1EAD4}
+.franja .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-block:14px}
+.franja div{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.franja svg{color:var(--arena)}
+@media (max-width:860px){.franja .wrap{grid-template-columns:1fr 1fr}}
+
+section.blk{padding-block:64px}
+.blk-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.blk-h h2{font-size:clamp(32px,4.4vw,46px)}
+.blk-h p{margin:6px 0 0;color:var(--suave);max-width:60ch}
+
+/* Catálogo */
+.filtros{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.buscar{position:relative;max-width:420px}
+.buscar input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--linea);background:#fff;padding:0 14px 0 42px;font:500 15px var(--f);color:var(--tinta)}
+.buscar input:focus{outline:2px solid var(--oliva);outline-offset:1px}
+.buscar svg{position:absolute;left:13px;top:13px;color:var(--suave)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--linea);background:#fff;color:var(--tinta);border-radius:99px;padding:9px 16px;font:600 14px var(--f);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--oscuro);color:var(--arena);border-color:var(--oscuro)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--sombra);transform:translateY(-2px)}
+.card .ph{aspect-ratio:1/1;background:#E9E3D1;position:relative;cursor:pointer;border:0;padding:0;width:100%}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ph .sinfoto{position:absolute;inset:0;display:grid;place-items:center;color:#9C9576;font:600 13px var(--f)}
+.card .ph .sinfoto img{width:64px;height:64px;opacity:.55;object-fit:contain}
+.badge{position:absolute;top:10px;left:10px;font:800 11px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:99px}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.no{background:var(--no-bg);color:var(--no)}
+.badge.dest{left:auto;right:10px;background:var(--naranja);color:#1B1E14}
+.card .bd{padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .cat{font:700 11.5px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--oliva2)}
+.card h3{font-family:var(--f);font-weight:700;font-size:16px;line-height:1.3;letter-spacing:0}
+.card .precio{font:800 20px var(--f);margin-top:auto;padding-top:6px}
+.card .precio small{font:500 11.5px var(--f);color:var(--suave);margin-left:4px}
+.card .acc{display:flex;gap:8px;margin-top:8px}
+.card .acc .btn{flex:1;min-height:42px;padding:0 10px;font-size:14px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+@media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card .bd{padding:10px 10px 12px}.card h3{font-size:14px}.card .precio{font-size:17px}.card .acc{flex-direction:column;gap:6px}.card .acc .btn{min-height:38px}.badge{top:7px;left:7px;font-size:10px;padding:5px 7px}.badge.dest{display:none}}
+.vacio{background:var(--papel);border:1px dashed #C9C0A3;border-radius:var(--r);padding:36px 20px;text-align:center;color:var(--suave)}
+.vacio b{display:block;color:var(--tinta);font-size:17px;margin-bottom:4px}
+
+/* Ficha del producto */
+dialog#ficha{border:0;padding:0;border-radius:18px;width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog#ficha::backdrop{background:rgba(20,22,15,.65)}
+.fz{display:grid;grid-template-columns:1.05fr 1fr}
+.fz .gal{background:#E9E3D1;display:flex;flex-direction:column}
+.fz .gal .big{aspect-ratio:1/1;width:100%;object-fit:cover}
+.fz .gal .mini{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+.fz .gal .mini button{width:58px;height:58px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:#fff}
+.fz .gal .mini button[aria-pressed="true"]{border-color:var(--oliva)}
+.fz .gal .mini img{width:100%;height:100%;object-fit:cover}
+.fz .tx{padding:26px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fz .tx h3{font-size:30px}
+.fz .tx .precio{font:800 28px var(--f)}
+.fz .tx .precio small{font:500 13px var(--f);color:var(--suave)}
+.fz .tx .desc{white-space:pre-line;color:#33372A;overflow-wrap:anywhere}
+.fz .estado{display:inline-flex;align-self:flex-start;font:800 12px var(--f);letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border-radius:99px}
+.fz .estado.ok{background:var(--ok-bg);color:var(--ok)}.fz .estado.no{background:var(--no-bg);color:var(--no)}
+.fz .nota{font-size:13px;color:var(--suave);border-top:1px solid var(--linea);padding-top:12px;margin-top:auto}
+.cerrar{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(27,30,20,.75);color:#fff;font-size:22px;cursor:pointer;z-index:2}
+@media (max-width:720px){.fz{grid-template-columns:1fr}.fz .tx{padding:20px}.fz .tx h3{font-size:26px}}
+
+/* Cómo comprar */
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.paso{background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);padding:22px}
+.paso .n{font:400 40px/1 var(--f-tit);color:var(--naranja)}
+.paso h3{font-family:var(--f);font-weight:800;font-size:17px;letter-spacing:0;margin:8px 0 6px}
+.paso p{margin:0;color:var(--suave);font-size:14.5px}
+.envios{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.env{background:var(--oscuro);color:#E6DFC6;border-radius:var(--r);padding:22px;display:flex;gap:16px}
+.env svg{width:34px;height:34px;color:var(--naranja);flex:none}
+.env h3{font-family:var(--f);font-weight:800;font-size:17px;letter-spacing:0;color:#fff;margin-bottom:4px}
+.env p{margin:0;font-size:14.5px}
+@media (max-width:860px){.pasos,.envios{grid-template-columns:1fr}}
+
+/* Preguntas */
+.faq{display:flex;flex-direction:column;gap:10px;max-width:860px}
+.faq details{background:var(--papel);border:1px solid var(--linea);border-radius:12px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 50px 16px 18px;font-weight:700;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:12px;font:400 26px/1 var(--f);color:var(--oliva)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0;padding:0 18px 18px;color:#3A3E30}
+
+/* Reseñas */
+.res-top{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.resumen{background:var(--oscuro);color:#E6DFC6;border-radius:var(--r);padding:24px}
+.resumen .big{font:400 64px/1 var(--f-tit);color:var(--arena)}
+.estrellas{color:#F0A33A;letter-spacing:2px}
+.resumen .estrellas{font-size:22px}
+.resumen p{margin:6px 0 16px;font-size:14px}
+.lista-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rcard{background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.rcard .q{margin:0;color:#33372A;overflow-wrap:anywhere}
+.rcard .who{font-size:13px;color:var(--suave)}
+.rcard .who b{color:var(--tinta)}
+form.dejar{background:var(--papel);border:1px solid var(--linea);border-radius:var(--r);padding:20px;display:grid;gap:12px;margin-top:20px;max-width:640px}
+form.dejar h3{font-family:var(--f);font-weight:800;font-size:18px;letter-spacing:0}
+form.dejar label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+form.dejar input,form.dejar textarea{border:1px solid var(--linea);border-radius:10px;padding:11px 12px;font:500 15px var(--f);background:#fff;color:var(--tinta)}
+form.dejar textarea{min-height:96px;resize:vertical}
+.pickstars{display:flex;gap:4px}
+.pickstars button{background:none;border:0;font-size:30px;line-height:1;color:#CFC6A8;cursor:pointer;padding:2px}
+.pickstars button.on{color:#F0A33A}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.msg{font-size:14px;font-weight:600;margin:0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+@media (max-width:860px){.res-top{grid-template-columns:1fr}}
+
+/* Contacto */
+.contacto{background:var(--oscuro);color:#E6DFC6}
+.contacto .blk-h h2{color:var(--arena)}
+.contacto .blk-h p{color:#BDB59A}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cbox{background:#262A1D;border:1px solid #343A28;border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cbox svg{color:var(--naranja);width:26px;height:26px}
+.cbox span{font:700 12px var(--f);letter-spacing:.1em;text-transform:uppercase;color:#9E9779}
+.cbox b{color:#fff;font-size:16px;overflow-wrap:anywhere;user-select:all}
+.cbox a{color:var(--arena)}
+.redes{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media (max-width:860px){.cgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.cgrid{grid-template-columns:1fr}}
+footer{background:#14160F;color:#8E8870;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:22px}
+.flotante{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.flotante svg{width:30px;height:30px}
+.skel{background:linear-gradient(90deg,#E9E3D1,#F3EFE3,#E9E3D1);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--r);height:330px}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a href="#inicio" aria-label="Airsoft.ec Importaciones, inicio"><img class="logo" src="../marca/logo-horizontal-claro.svg" alt="Airsoft.ec Importaciones" width="196" height="63"></a>
+    <nav id="menu" aria-label="Secciones">
+      <a href="#catalogo">Catálogo</a><a href="#comprar">Envíos</a><a href="#preguntas">Preguntas</a><a href="#resenas">Reseñas</a><a href="#contacto">Contacto</a>
+    </nav>
+    <a class="btn wa" data-wa="Hola, quisiera información sobre sus productos." href="#contacto"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.6-.3z"/></svg>WhatsApp</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Importadores · Quito, Ecuador</div>
+      <h1>Equipo de airsoft <span>importado</span>, listo para su próxima partida.</h1>
+      <p class="lead">Réplicas, accesorios y equipo táctico traídos directamente de marcas reconocidas. Pedidos por WhatsApp, envíos a todo el país y entregas en Quito.</p>
+      <div class="ctas"><a class="btn na" href="#catalogo">Ver catálogo</a><a class="btn ln" style="color:#F1EAD4" data-wa="Hola, quisiera asesoría para empezar en el airsoft." href="#contacto">Pedir asesoría</a></div>
+    </div>
+    <aside class="queeses" aria-labelledby="qe">
+      <h2 id="qe">¿Qué es el airsoft?</h2>
+      <ul>
+        <li><span class="dot">1</span><div><b>Un deporte de simulación por equipos.</b> Se juega en campos con misiones, al estilo de un juego estratégico en la vida real.</div></li>
+        <li><span class="dot">2</span><div><b>Se usan réplicas que disparan bolitas plásticas de 6 mm</b> (BBs). No son armas de fuego.</div></li>
+        <li><span class="dot">3</span><div><b>Se juega con protección:</b> gafas o máscara siempre, y reglas de juego limpio.</div></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<div class="franja"><div class="wrap">
+  <div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Envíos a todo Ecuador</div>
+  <div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Garantía en cada compra</div>
+  <div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Atención por WhatsApp</div>
+  <div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="franjaUbic">Conocoto, Quito</span></div>
+</div></div>
+
+<section class="blk" id="catalogo">
+  <div class="wrap">
+    <div class="blk-h"><div><div class="eyebrow">Catálogo</div><h2>Nuestros productos</h2><p>Precios con IVA incluido. La disponibilidad se actualiza sola desde nuestro inventario.</p></div></div>
+    <div class="filtros">
+      <div class="buscar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off"></div>
+      <div class="chips" id="cats" role="toolbar" aria-label="Categorías"></div>
+    </div>
+    <div id="grid" class="grid" aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </div>
+</section>
+
+<section class="blk" id="comprar" style="background:#ECE6D4">
+  <div class="wrap">
+    <div class="blk-h"><div><div class="eyebrow">Cómo comprar</div><h2>Fácil, en 3 pasos</h2></div></div>
+    <div class="pasos">
+      <div class="paso"><div class="n">01</div><h3>Elija su producto</h3><p>Revise el catálogo y toque <b>"Pedir por WhatsApp"</b>. El mensaje se escribe solo.</p></div>
+      <div class="paso"><div class="n">02</div><h3>Confirmamos su pedido</h3><p>Le confirmamos disponibilidad, el costo de envío y las formas de pago.</p></div>
+      <div class="paso"><div class="n">03</div><h3>Reciba y a jugar</h3><p>Le enviamos su pedido con su factura y el número de guía para rastrearlo.</p></div>
+    </div>
+    <div class="envios">
+      <div class="env"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><div><h3>Envíos por Servientrega</h3><p>A todo Ecuador. El costo depende de la ciudad y el tamaño del paquete; se lo confirmamos antes de pagar.</p></div></div>
+      <div class="env"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><h3>Entrega personal en Quito</h3><p>Según disponibilidad, en Conocoto y sectores de Quito. Coordinamos el punto y la hora por WhatsApp.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="preguntas">
+  <div class="wrap">
+    <div class="blk-h"><div><div class="eyebrow">Preguntas frecuentes</div><h2>Lo que más nos preguntan</h2></div></div>
+    <div class="faq">
+      <details><summary>¿Qué es el airsoft?</summary><p>Es un deporte de simulación en el que dos o más equipos cumplen misiones en un campo de juego. Se usan réplicas que disparan bolitas plásticas de 6 mm (BBs) y siempre con protección para los ojos.</p></details>
+      <details><summary>¿Las réplicas son armas de fuego?</summary><p>No. Las réplicas de airsoft no usan pólvora ni munición real: disparan bolitas plásticas de 6 mm impulsadas por aire, gas o un motor eléctrico. Igual deben usarse con responsabilidad, en lugares adecuados y con protección.</p></details>
+      <details><summary>¿Qué necesito para comprar?</summary><p>Vendemos solo a mayores de edad, presentando su cédula. Para su factura le pediremos sus datos (cédula o RUC y correo). Si tiene dudas sobre el uso o el transporte de su réplica, le orientamos por WhatsApp.</p></details>
+      <details><summary>¿Hacen envíos a mi ciudad?</summary><p>Sí, enviamos a todo Ecuador por Servientrega. En Quito también podemos entregar en persona, según disponibilidad. Le confirmamos el costo y el tiempo de entrega antes de que pague.</p></details>
+      <details><summary>¿Los precios incluyen IVA?</summary><p>Sí, todos los precios de la página incluyen IVA. Cada compra lleva su factura electrónica.</p></details>
+      <details><summary>¿Tienen garantía?</summary><p>Sí. Todos nuestros productos tienen garantía por defectos de fábrica. Escríbanos por WhatsApp con su número de compra y le ayudamos.</p></details>
+      <details><summary>¿Soy principiante, qué me recomiendan?</summary><p>Escríbanos y le armamos un kit de inicio según su presupuesto: réplica, batería y cargador, BBs y protección para los ojos.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="resenas" style="background:#ECE6D4">
+  <div class="wrap">
+    <div class="blk-h"><div><div class="eyebrow">Reseñas</div><h2>Lo que dicen nuestros clientes</h2></div></div>
+    <div class="res-top">
+      <div class="resumen"><div class="big" id="prom">–</div><div class="estrellas" id="promEst" aria-hidden="true">☆☆☆☆☆</div><p id="promTxt">Aún no hay reseñas. ¡Sea el primero!</p><a class="btn na sm" href="#dejar">Dejar una reseña</a> <a class="btn ln sm" id="gLink" href="#" target="_blank" rel="noopener" hidden style="margin-top:8px;color:var(--arena)">Ver reseñas en Google ↗</a></div>
+      <div><div class="lista-res" id="listaRes"></div><button class="btn ln sm" id="masRes" hidden style="margin-top:14px">Ver más reseñas</button></div>
+    </div>
+    <form class="dejar" id="dejar" novalidate>
+      <h3>Deje su reseña</h3>
+      <label>Su nombre<input type="text" id="rNom" maxlength="40" autocomplete="given-name" required></label>
+      <div><div style="font-weight:600;font-size:14px;margin-bottom:4px">Calificación</div><div class="pickstars" id="pick" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas"></div></div>
+      <label>Comentario<textarea id="rCom" maxlength="600" required placeholder="Cuéntenos cómo fue su compra"></textarea></label>
+      <input class="trampa" type="text" id="rWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="msg" id="rMsg" hidden></p>
+      <button class="btn na" type="submit" style="justify-self:start">Publicar reseña</button>
+    </form>
+  </div>
+</section>
+
+<section class="blk contacto" id="contacto">
+  <div class="wrap">
+    <div class="blk-h"><div><div class="eyebrow">Contacto</div><h2>Hablemos</h2><p>La forma más rápida de comprar o resolver dudas es por WhatsApp.</p></div></div>
+    <div class="cgrid">
+      <div class="cbox"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg><span>WhatsApp</span><b id="cWa">Próximamente</b><a class="btn wa sm" data-wa="Hola, quisiera información sobre sus productos." href="#contacto" style="margin-top:6px;color:#fff">Escribir ahora</a></div>
+      <div class="cbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Ubicación</span><b id="cUbic">Conocoto, Quito, Ecuador</b><small style="color:#9E9779">Ventas en línea y entregas coordinadas.</small></div>
+      <div class="cbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Horario</span><b id="cHor">Lunes a sábado</b></div>
+      <div class="cbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Correo</span><b id="cMail">—</b></div>
+    </div>
+    <div class="redes" id="redes"></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="anio"></span> Airsoft.ec Importaciones · Precios con IVA incluido</span><span>Uso responsable: siempre con protección ocular y en lugares adecuados.</span></div></footer>
+<a class="flotante" data-wa="Hola, quisiera información sobre sus productos." href="#contacto" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.6-.3z"/></svg></a>
+
+<dialog id="ficha" aria-labelledby="fTit"><button class="cerrar" id="fCerrar" aria-label="Cerrar">×</button><div id="fBody"></div></dialog>
+
+<script>
+// Conexión pública (solo lectura del catálogo y reseñas): lo demás está protegido por el servidor.
+const SB_URL='https://zwmrszogwhvewqedtypa.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3bXJzem9nd2h2ZXdxZWR0eXBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTc4MDcsImV4cCI6MjExMTg5MzgwN30.slpr1Q5QeTTi-JH-zTIGpr0m13qdNn1kDW3-mhY5nro';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(+n||0);
+const foto=id=>SB_URL+'/storage/v1/object/public/fotos/'+String(id).split('/').map(encodeURIComponent).join('/');
+const okUrl=u=>/^https:\/\//i.test(u||'');
+async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Sin conexión');return j}
+
+let INFO={},PRODS=[],RES=[],CAT='Todas',Q='',VERRES=6;
+const waNum=()=>(INFO.whatsapp||'').replace(/\D/g,'');
+const waLink=t=>waNum()?`https://wa.me/${waNum()}?text=${encodeURIComponent(t)}`:'';
+function pintarWa(){document.querySelectorAll('[data-wa]').forEach(a=>{const l=waLink(a.dataset.wa);if(l){a.href=l;a.target='_blank';a.rel='noopener';a.removeAttribute('aria-disabled')}else{a.href='#contacto';a.removeAttribute('target')}})}
+
+function pintarInfo(){
+  const ub=INFO.ubicacion||'Conocoto, Quito, Ecuador';$('#cUbic').textContent=ub;$('#franjaUbic').textContent=ub.split(',').slice(0,2).join(',');
+  $('#cWa').textContent=waNum()?'+'+waNum().replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/,'$1 $2 $3 $4'):'Próximamente';
+  $('#cHor').textContent=INFO.horario||'Lunes a sábado';$('#cMail').textContent=INFO.correo||'—';
+  const redes=[['Instagram',INFO.instagram],['Facebook',INFO.facebook],['TikTok',INFO.tiktok]].filter(([,u])=>okUrl(u));
+  $('#redes').innerHTML=redes.map(([n,u])=>`<a class="btn ln sm" style="color:var(--arena)" href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('');
+  if(okUrl(INFO.google)){const g=$('#gLink');g.href=INFO.google;g.hidden=false}
+  pintarWa()}
+
+function pintarCats(){const cats=['Todas',...new Set(PRODS.map(p=>p.categoria))];if(!cats.includes(CAT))CAT='Todas';
+  $('#cats').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===CAT}" data-cat="${esc(c)}">${esc(c)}${c==='Todas'?'':` (${PRODS.filter(p=>p.categoria===c).length})`}</button>`).join('')}
+const msgPedido=p=>p.disponible?`Hola, me interesa: ${p.nombre} (${money(p.precio)}). ¿Me ayuda con el pedido? Mi ciudad es: `:`Hola, me interesa: ${p.nombre}. Vi que está agotado, ¿cuándo vuelve a llegar?`;
+function pintarGrid(){const q=Q.trim().toLowerCase();
+  const l=PRODS.filter(p=>(CAT==='Todas'||p.categoria===CAT)&&(!q||(p.nombre+' '+p.categoria+' '+p.descripcion).toLowerCase().includes(q)));
+  if(!PRODS.length){$('#grid').innerHTML=`<div class="vacio" style="grid-column:1/-1"><b>Estamos preparando el catálogo</b>Escríbanos por WhatsApp y le contamos qué tenemos disponible.</div>`;return}
+  if(!l.length){$('#grid').innerHTML=`<div class="vacio" style="grid-column:1/-1"><b>No encontramos productos</b>Pruebe con otra palabra o categoría.</div>`;return}
+  $('#grid').innerHTML=l.map(p=>{const f=p.fotos[0];return `<article class="card">
+    <button class="ph" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">${f?`<img src="${esc(foto(f))}" alt="${esc(p.nombre)}" loading="lazy">`:`<span class="sinfoto"><img src="../marca/emblema.svg" alt=""></span>`}<span class="badge ${p.disponible?'ok':'no'}">${p.disponible?'Disponible':'Agotado'}</span>${p.destacado?'<span class="badge dest">Destacado</span>':''}</button>
+    <div class="bd"><div class="cat">${esc(p.categoria)}</div><h3>${esc(p.nombre)}</h3><div class="precio">${money(p.precio)}<small>IVA incl.</small></div>
+    <div class="acc"><button class="btn ln sm" data-ver="${esc(p.id)}" style="color:var(--tinta)">Ver</button><a class="btn wa sm" data-wa="${esc(msgPedido(p))}" href="#contacto">${p.disponible?'Pedir':'Consultar'}</a></div></div></article>`}).join('');
+  pintarWa()}
+
+function abrirFicha(id){const p=PRODS.find(x=>x.id===id);if(!p)return;let k=0;
+  const draw=()=>{$('#fBody').innerHTML=`<div class="fz"><div class="gal">${p.fotos.length?`<img class="big" src="${esc(foto(p.fotos[k]))}" alt="${esc(p.nombre)}">`:`<div class="big" style="display:grid;place-items:center"><img src="../marca/emblema.svg" alt="" style="width:120px;opacity:.5"></div>`}
+    ${p.fotos.length>1?`<div class="mini">${p.fotos.map((f,i)=>`<button aria-pressed="${i===k}" data-k="${i}" aria-label="Foto ${i+1}"><img src="${esc(foto(f))}" alt=""></button>`).join('')}</div>`:''}</div>
+    <div class="tx"><div class="eyebrow" style="color:var(--oliva2)">${esc(p.categoria)}</div><h3 id="fTit">${esc(p.nombre)}</h3><span class="estado ${p.disponible?'ok':'no'}">${p.disponible?'Disponible':'Agotado'}</span>
+    <div class="precio">${money(p.precio)} <small>IVA incluido</small></div>${p.descripcion?`<div class="desc">${esc(p.descripcion)}</div>`:''}
+    <a class="btn wa" data-wa="${esc(msgPedido(p))}" href="#contacto">${p.disponible?'Pedir por WhatsApp':'Preguntar cuándo llega'}</a>
+    <div class="nota">Envíos a todo Ecuador por Servientrega · Entrega personal en Quito según disponibilidad · Factura electrónica en cada compra.</div></div></div>`;
+    $('#fBody').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;draw()});pintarWa()};
+  draw();const d=$('#ficha');if(!d.open)d.showModal()}
+
+function pintarRes(){const n=RES.length;
+  if(n){const pr=RES.reduce((a,r)=>a+r.estrellas,0)/n;$('#prom').textContent=pr.toFixed(1);$('#promEst').textContent='★'.repeat(Math.round(pr))+'☆'.repeat(5-Math.round(pr));$('#promTxt').textContent=`Promedio de ${n} reseña${n>1?'s':''} de clientes.`}
+  $('#listaRes').innerHTML=n?RES.slice(0,VERRES).map(r=>`<div class="rcard"><div class="estrellas" aria-label="${r.estrellas} de 5 estrellas">${'★'.repeat(r.estrellas)}${'☆'.repeat(5-r.estrellas)}</div><p class="q">${esc(r.comentario)}</p><div class="who"><b>${esc(r.nombre)}</b> · ${new Date(r.creado).toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'})}</div></div>`).join(''):`<div class="vacio"><b>Todavía no hay reseñas</b>Si ya nos compró, cuéntenos su experiencia.</div>`;
+  $('#masRes').hidden=n<=VERRES}
+
+let ESTR=0;
+function pintarPick(){$('#pick').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" class="${i<=ESTR?'on':''}" role="radio" aria-checked="${i===ESTR}" aria-label="${i} estrella${i>1?'s':''}" data-e="${i}">★</button>`).join('')}
+
+async function cargar(){
+  try{INFO=await rpc('info_publica')||{};pintarInfo()}catch(e){}
+  try{PRODS=(await rpc('catalogo')||[]).map(p=>({...p,fotos:Array.isArray(p.fotos)?p.fotos:[]}));pintarCats();pintarGrid()}
+  catch(e){$('#grid').innerHTML=`<div class="vacio" style="grid-column:1/-1"><b>No pudimos cargar el catálogo</b>Revise su conexión y recargue la página.</div>`}
+  try{RES=await rpc('resenas_publicas')||[];pintarRes()}catch(e){}}
+
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-ver]');if(v){abrirFicha(v.dataset.ver);return}
+  const c=e.target.closest('[data-cat]');if(c){CAT=c.dataset.cat;pintarCats();pintarGrid();return}
+  const s=e.target.closest('[data-e]');if(s){ESTR=+s.dataset.e;pintarPick();return}
+  const w=e.target.closest('[data-wa]');if(w&&!waNum()){e.preventDefault();location.hash='contacto'}
+  if(e.target.closest('#menu a'))$('#menu').classList.remove('open'),$('#menuBtn').setAttribute('aria-expanded','false');
+});
+$('#menuBtn').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)};
+$('#q').addEventListener('input',e=>{Q=e.target.value;pintarGrid()});
+$('#fCerrar').onclick=()=>$('#ficha').close();
+$('#ficha').addEventListener('click',e=>{if(e.target===$('#ficha'))$('#ficha').close()});
+$('#masRes').onclick=()=>{VERRES+=6;pintarRes()};
+$('#dejar').addEventListener('submit',async e=>{e.preventDefault();const m=$('#rMsg'),b=e.target.querySelector('button[type=submit]'),say=(t,ok)=>{m.textContent=t;m.className='msg '+(ok?'ok':'no');m.hidden=false};
+  const nom=$('#rNom').value.trim(),com=$('#rCom').value.trim();
+  if(nom.length<2)return say('Escriba su nombre.');if(!ESTR)return say('Elija cuántas estrellas nos da.');if(com.length<5)return say('Escriba un comentario un poco más largo.');
+  b.disabled=true;b.textContent='Enviando…';
+  try{const est=await rpc('dejar_resena',{p_nombre:nom,p_estrellas:ESTR,p_comentario:com,p_trampa:$('#rWeb').value});
+    e.target.reset();ESTR=0;pintarPick();say(est==='publicada'?'¡Gracias! Su reseña ya está publicada.':'¡Gracias! Su reseña será revisada antes de publicarse.',true);
+    RES=await rpc('resenas_publicas')||[];pintarRes()}
+  catch(err){say(err.message||'No se pudo enviar. Inténtelo de nuevo.')}
+  b.disabled=false;b.textContent='Publicar reseña'});
+$('#anio').textContent=new Date().getFullYear();
+pintarPick();pintarWa();cargar();
+setInterval(()=>{if(document.visibilityState==='visible')cargar()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargar()});
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Service worker sencillo: primero la red (para ver siempre la versión nueva) y, sin internet, la copia guardada.
-const CACHE = 'centro-mando-v2';
+const CACHE = 'centro-mando-v3';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2f45c4">
+<meta name="theme-color" content="#1B1E14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Centro de Mando">
@@ -358,6 +358,24 @@ dialog::backdrop{background:rgba(8,14,12,.5)}
 .idhint{font-size:12px;font-weight:700}
 .idhint.ok{color:var(--pos)}.idhint.bad{color:var(--neg)}
 .fpline{font-size:12px;color:var(--muted);font-weight:500}
+.mark.logo{background:transparent!important;padding:0;overflow:visible}
+.mark.logo svg{display:block;width:100%;height:100%}
+.pthumbs{display:flex;gap:6px;flex-wrap:wrap}
+.pthumb{position:relative;width:52px;height:52px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb button.pv{all:unset;cursor:pointer;display:block;width:100%;height:100%}
+.pthumb .x{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:18px;text-align:center;cursor:pointer;padding:0}
+.pthumb.main{outline:2px solid var(--accent);outline-offset:1px}
+.webtag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:#e6efd9;color:#3d5a1e;vertical-align:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .webtag{background:#2b3a1d;color:#cfe3b0}}
+:root[data-theme="dark"] .webtag{background:#2b3a1d;color:#cfe3b0}
+.res{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.res .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.res p{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.stars{color:#d18a1c;letter-spacing:1px;font-size:14px}
+.wtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.wtable td,.wtable th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.wtable img{width:38px;height:38px;object-fit:cover;border-radius:6px;display:block}
 .rolchip{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13.5px;z-index:50;max-width:calc(100vw - 32px)}
 
@@ -414,7 +432,7 @@ input[type=checkbox]{accent-color:var(--accent)}
 <section id="gate" hidden></section>
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="mark" id="markTxt">CM</div><div><b id="bizName">Mi negocio</b><small>Centro de mando</small></div></div>
+    <div class="brand"><div class="mark logo" id="markTxt"></div><div><b id="bizName">Mi negocio</b><small>Centro de mando</small></div></div>
     <nav class="nav" id="nav"></nav>
   </aside>
   <main class="main"><div class="wrap" id="view"></div></main>
@@ -448,6 +466,7 @@ const MOTIVOS=['Dañado o roto','Vencido o caducado','Defecto de fábrica','Se e
 const signed=m=>TIPOS[m.tipo]?.s*num(m.total)||0;
 const compact=n=>{const a=Math.abs(n);const s=n<0?'-':'';return a>=1000?s+'$'+(a/1000).toFixed(a>=10000?0:1).replace('.',',')+'k':s+'$'+Math.round(a)};
 
+const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" aria-hidden="true"><path d="M256.00,20.00 L460.38,138.00 L460.38,374.00 L256.00,492.00 L51.62,374.00 L51.62,138.00 Z" fill="#4B5320"/><path d="M256.00,53.04 L431.77,154.52 L431.77,357.48 L256.00,458.96 L80.23,357.48 L80.23,154.52 Z" fill="none" stroke="#D8C99B" stroke-width="8.26"/><path d="M192.49894531250004 367.392 215.61496093750003 128.07325000000003H296.79296875L319.5010546875 367.392H274.22085937500003L270.82144531250003 328.77465625H241.99441406250003L239.00292968750003 367.392ZM245.39382812500003 290.5652421875H267.15007812500005L256.6798828125 168.86621875000003H254.50425781250001Z" fill="#D8C99B"/><rect x="109.68" y="261.57" width="292.64" height="12.98" fill="#4B5320"/><circle cx="350.40" cy="366.92" r="17.70" fill="#E07B24"/></svg>`;
 /* ---------- Iconos ---------- */
 const IC={
  personal:'<path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8"/>',
@@ -456,9 +475,10 @@ const IC={
  historial:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  movimientos:'<path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/>',
  caja:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>',
- balance:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>'
+ balance:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>',
+ web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5s1.3-6.1 3.8-8.5z"/>'
 };
-const SECS=[['personal','Colaboradores'],['inventario','Inventario'],['archivo','Archivo'],['historial','Historial'],['movimientos','Movimientos'],['caja','Caja'],['balance','Balance']];
+const SECS=[['personal','Colaboradores'],['inventario','Inventario'],['archivo','Archivo'],['historial','Historial'],['movimientos','Movimientos'],['caja','Caja'],['balance','Balance'],['web','Página web']];
 
 /* ---------- Datos ---------- */
 const COLS=['empleados','ajustes','productos','movimientos','documentos','traspasos','inversiones','accesos','novedades'];
@@ -537,7 +557,10 @@ const sbDb={
 const sbAS={
   upload:async(blob,o={})=>{const t=o.type||blob.type||'application/octet-stream';const ext=(t.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin';const path=uid()+'.'+ext;
     const {error}=await sb.storage.from('archivos').upload(path,blob,{contentType:t,upsert:false});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
-  delete:async id=>{const {error}=await sb.storage.from('archivos').remove([id]);if(error)throw error}};
+  delete:async id=>{const {error}=await sb.storage.from('archivos').remove([id]);if(error)throw error},
+  uploadPub:async(blob,o={})=>{const t=o.type||blob.type||'image/jpeg';const ext=(t.split('/')[1]||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg';const path='p/'+uid()+'.'+ext;
+    const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:t,upsert:false,cacheControl:'31536000'});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
+  deletePub:async id=>{const {error}=await sb.storage.from('fotos').remove([id]);if(error)throw error}};
 const BURL={},BPEND=new Set();let bT=0;
 function blobUrl(id){if(!id)return'';if(!SBM)return '/_blob/'+encodeURIComponent(id);const u=BURL[id];if(u&&u.exp>Date.now())return u.url;
   if(!BPEND.has(id)){BPEND.add(id);clearTimeout(bT);bT=setTimeout(sbSign,40)}return u?u.url:''}
@@ -552,15 +575,18 @@ function sbSubscribe(){if(SB_CH)sb.removeChannel(SB_CH);
       if(pl.eventType==='DELETE'){const o=pl.old||{};if(o.col){sbMap(o.col).delete(o.id);sbEmit(o.col)}}
       else{const r=pl.new;sbMap(r.col).set(r.id,r.data);sbEmit(r.col)}})
     .on('postgres_changes',{event:'*',schema:'public',table:'perfiles'},()=>{sbResync()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'resenas'},()=>{sbResenas()})
     .subscribe(st=>{if(st==='SUBSCRIBED'&&SB_LISTO)sbResync(true)})}
 let resyncing=false;
+let RESENAS=[],RES_LISTO=false;
+async function sbResenas(){if(!sb||!can('web_gest'))return;const {data,error}=await sb.from('resenas').select('id,nombre,estrellas,comentario,estado,motivo,creado').order('creado',{ascending:false}).limit(500);if(!error){RESENAS=data||[];RES_LISTO=true;schedule()}}
 async function sbResync(silent){if(!SB_UID||resyncing)return;resyncing=true;try{await sbLoadPerfiles();await sbFetchAll();sbEmitAll()}catch(e){}resyncing=false;schedule()}
 async function sbOnSession(session){const nu=(session&&session.user&&session.user.id)||null;SB_AUTH_LISTO=true;
   if(nu===SB_UID){schedule();return}
   SB_UID=nu;PERFIL=null;SB_LISTO=false;SES=null;ACC_LISTO=false;S.accesos=[];Object.values(SBC).forEach(m=>m.clear());sbEmitAll();
   if(!nu){if(SB_CH){sb.removeChannel(SB_CH);SB_CH=null}estado='cargando';render();return}
   render();
-  try{await sbLoadPerfiles();await sbFetchAll();SB_LISTO=true;estado='nube';sbEmitAll();sbSubscribe();sb.rpc('registrar_ingreso').then(()=>{},()=>{})}
+  try{await sbLoadPerfiles();await sbFetchAll();SB_LISTO=true;estado='nube';sbEmitAll();sbSubscribe();sbResenas();sb.rpc('registrar_ingreso').then(()=>{},()=>{})}
   catch(e){console.error(e);estado='error'}
   route();render()}
 async function initSB(){
@@ -596,7 +622,8 @@ const PERMS=[
  ['Archivo',[['arch_ver','Ver datos del negocio, ventas y clientes'],['arch_edit','Editar datos del negocio, documentos y facturas del SRI'],['arch_inv','Ver y registrar la inversión']]],
  ['Caja',[['caja_ver','Ver saldos de efectivo, banco y pasarela'],['caja_gest','Traspasos, acreditaciones y cuadre de caja']]],
  ['Balance',[['bal_ver','Ver balance, ganancias y gráficos']]],
- ['Novedades',[['nov_rep','Reportar novedades al dueño (daños, gastos, faltantes)'],['nov_rev','Revisar novedades y convertirlas en movimientos']]]];
+ ['Novedades',[['nov_rep','Reportar novedades al dueño (daños, gastos, faltantes)'],['nov_rev','Revisar novedades y convertirlas en movimientos']]],
+ ['Página web',[['web_gest','Publicar productos en la web y borrar u ocultar reseñas']]]];
 const ALLK=PERMS.flatMap(g=>g[1].map(x=>x[0]));
 const DEPS={inv_costos:'inv_ver',inv_edit:'inv_costos',inv_recep:'inv_ver',hist_todo:'hist_ver',mov_edit:'hist_ver',arch_edit:'arch_ver',caja_gest:'caja_ver',col_gest:'col_ver'};
 const PRESET={vendedor:['inv_ver','mov_venta','hist_ver','nov_rep'],admin:ALLK,nada:[]};
@@ -606,7 +633,7 @@ function rolLabel(a){const pm=permsDe(a),on=ALLK.filter(k=>pm[k]);if(on.length==
 const movTipos=()=>Object.keys(TIPOS).filter(k=>can('mov_'+k));
 const actorId=()=>isDueno()?'dueno':(SES&&SES.colId)||'';
 const quien=(id,nom)=>id==='dueno'?'El dueño':(byId('empleados',id)?.nombre||nom||'Colaborador');
-const SEC_PERM={inventario:()=>can('inv_ver'),archivo:()=>can('arch_ver')||can('arch_inv'),historial:()=>can('hist_ver'),movimientos:()=>movTipos().length>0,caja:()=>can('caja_ver'),balance:()=>can('bal_ver')};
+const SEC_PERM={inventario:()=>can('inv_ver'),archivo:()=>can('arch_ver')||can('arch_inv'),historial:()=>can('hist_ver'),movimientos:()=>movTipos().length>0,caja:()=>can('caja_ver'),balance:()=>can('bal_ver'),web:()=>can('web_gest')};
 const allowed=k=>!SEC_PERM[k]||SEC_PERM[k]();
 const firstAllowed=()=>SECS.map(x=>x[0]).find(allowed)||'personal';
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -626,7 +653,7 @@ function gateState(){
   return 'login'}
 function renderGate(st){
   const g=$('#gate'),n=S.negocio||{};document.querySelector('.app').hidden=true;g.hidden=false;if(dlg.open)closeDlg();
-  const mark=`<div class="brand"><div class="mark">${esc(initials(n.nombre||'Centro Mando'))}</div><div><b>${esc(n.nombre||'Mi negocio')}</b><small>Centro de mando</small></div></div>`;
+  const mark=`<div class="brand"><div class="mark logo">${LOGO_SVG}</div><div><b>${esc(n.nombre||'Mi negocio')}</b><small>Centro de mando</small></div></div>`;
   if(st==='cargando'){g.innerHTML=`<div class="gate-card">${mark}<p class="muted">Verificando su acceso…</p></div>`;return}
   if(st==='sinacceso'){g.innerHTML=`<div class="gate-card">${mark}<h1>Sin acceso</h1><p class="muted">${estado==='error'?'No se pudo conectar con el servidor. Revise su internet e inténtelo de nuevo.':'Su cuenta no tiene acceso al sistema, o el dueño lo desactivó. Hable con el dueño.'}</p><button class="btn" type="button" id="gateOut">Cerrar sesión</button></div>`;$('#gateOut').onclick=()=>logout();return}
   if(st==='setup'){if(g.querySelector('#setupForm')&&g.contains(document.activeElement))return;
@@ -752,6 +779,41 @@ function miFicha(){const e=byId('empleados',SES&&SES.colId);if(!e)return head(1,
    ${soc?`<div class="tareas">${ts.length?ts.map(t=>{const venc=!t.hecha&&t.fecha&&t.fecha<hoy;return `<div class="tarea ${t.hecha?'done':''}"><input type="checkbox" id="tk_${e.id}_${t.id}" data-act="tareaToggle" data-id="${e.id}" data-v="${t.id}" ${t.hecha?'checked':''}><label for="tk_${e.id}_${t.id}">${esc(t.t)}</label>${t.fecha?`<span class="tag ${venc?'penalizacion':'plain'}">${venc?'Vencida · ':''}${fDate(t.fecha)}</span>`:''}</div>`}).join(''):'<p class="muted" style="margin:0;font-size:13px">No tiene tareas asignadas.</p>'}</div>`:''}
   </article>${misN.length?`<div class="panel"><h2>Mis novedades reportadas</h2><div class="novlist" style="margin-top:10px">${misN.map(n=>novCard(n,false)).join('')}</div></div>`:''}`}
 
+
+/* ---------- 8. Página web ---------- */
+const WEB_FIELDS=[
+  {k:'whatsapp',l:'WhatsApp del negocio (con 593)',ph:'593 99 999 9999'},
+  {k:'ubicacionWeb',l:'Ubicación que se muestra',ph:'Conocoto, Quito, Ecuador'},
+  {k:'horario',l:'Horario de atención',ph:'Lunes a sábado, 9:00 a 19:00'},
+  {k:'correo',l:'Correo de ventas',type:'email'},
+  {k:'instagram',l:'Instagram (enlace)',ph:'https://instagram.com/…'},
+  {k:'facebook',l:'Facebook (enlace)',ph:'https://facebook.com/…'},
+  {k:'tiktok',l:'TikTok (enlace)',ph:'https://tiktok.com/@…'},
+  {k:'googleResenas',l:'Enlace a sus reseñas de Google',ph:'https://g.page/…'}];
+const webUrl=()=>{try{return new URL('tienda/',location.href.split('#')[0]).href}catch(_){return'tienda/'}};
+const estrellas=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function vWeb(){
+  if(!SBM)return head(8,'Página web')+emptyState('Disponible en la app','La página web se maneja desde la app instalada (Centro de Mando en GitHub), no desde esta maqueta.');
+  const n=S.negocio||{},ps=S.productos.filter(p=>claseDe(p)==='producto').sort((a,b)=>(b.web?1:0)-(a.web?1:0)||(a.nombre||'').localeCompare(b.nombre||''));
+  const enWeb=ps.filter(p=>p.web),agot=enWeb.filter(p=>num(p.cantidad)<=0),sinFoto=enWeb.filter(p=>!fotosDe(p).length);
+  const pub=RESENAS.filter(r=>r.estado==='publicada'),rev=RESENAS.filter(r=>r.estado==='revision');
+  const prom=pub.length?(pub.reduce((a,r)=>a+r.estrellas,0)/pub.length):0;
+  const f=UI.resF||'todas',lista=RESENAS.filter(r=>f==='todas'||r.estado===f);
+  const url=webUrl();
+  return head(8,'Página web',`<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Abrir mi página web ↗</a>`)+
+  (!num((n.whatsapp||'').replace(/\D/g,''))?`<div class="banner">Falta el <b>número de WhatsApp</b> del negocio: sin él, el botón "Pedir por WhatsApp" de la web no funciona. Complételo abajo.</div>`:'')+
+  `<div class="kpis"><div class="kpi"><span>Productos en la web</span><b>${enWeb.length}</b><small>${agot.length} agotado(s)${sinFoto.length?` · ${sinFoto.length} sin foto`:''}</small></div>
+   <div class="kpi"><span>Reseñas publicadas</span><b>${pub.length}</b><small>${pub.length?`promedio ${prom.toFixed(1)} ★`:'aún ninguna'}</small></div>
+   <div class="kpi ${rev.length?'warn':''}"><span>Reseñas en revisión</span><b class="${rev.length?'neg':''}">${rev.length}</b><small>con palabras feas o enlaces</small></div></div>
+  <div class="panel"><h2>Dirección de su página</h2><p class="sub">Compártala en WhatsApp, Instagram y su perfil de Google.</p><div class="bar"><input type="text" readonly value="${esc(url)}" id="webUrlTxt" class="grow"><button class="btn" type="button" data-act="copiarUrl">Copiar</button></div></div>
+  <div class="panel"><h2>Reseñas de clientes</h2><p class="sub">Las reseñas normales se publican solas. Las que traen groserías o enlaces quedan <b>en revisión</b> hasta que usted decida. Puede ocultar o borrar cualquiera.</p>
+   <div class="chips" style="margin:8px 0 12px">${[['todas','Todas',RESENAS.length],['revision','En revisión',rev.length],['publicada','Publicadas',pub.length],['oculta','Ocultas',RESENAS.filter(r=>r.estado==='oculta').length]].map(([k,l,c])=>`<button class="chip" aria-pressed="${f===k}" data-act="resF" data-v="${k}">${l} (${c})</button>`).join('')}</div>
+   ${!RES_LISTO?'<p class="muted">Cargando reseñas…</p>':!lista.length?'<p class="muted" style="margin:0">No hay reseñas aquí.</p>':`<div class="novlist">${lista.map(r=>`<div class="res"><div class="rh"><span><span class="stars">${estrellas(r.estrellas)}</span> <b>${esc(r.nombre)}</b> <span class="tag ${r.estado==='publicada'?'sri-ok':r.estado==='revision'?'low':'plain'}">${r.estado==='publicada'?'Publicada':r.estado==='revision'?'En revisión':'Oculta'}</span></span><span class="muted">${new Date(r.creado).toLocaleString('es-EC',{dateStyle:'medium',timeStyle:'short'})}</span></div><p>${esc(r.comentario)}</p>${r.motivo&&r.estado==='revision'?`<small class="muted">Motivo: ${esc(r.motivo)}</small>`:''}<div class="btnrow">${r.estado!=='publicada'?`<button class="btn sm primary" data-act="resPub" data-id="${r.id}">Publicar</button>`:`<button class="btn sm" data-act="resOcultar" data-id="${r.id}">Ocultar</button>`}<button class="btn sm ghost" data-act="resBorrar" data-id="${r.id}">Borrar</button></div></div>`).join('')}</div>`}</div>
+  <div class="panel"><h2>Productos en la web</h2><p class="sub">Marque qué productos se ven en la página. La web muestra nombre, fotos, precio, descripción y si está <b>Disponible</b> o <b>Agotado</b>. <b>Nunca</b> la cantidad ni el costo.</p>
+   ${!ps.length?'<p class="muted" style="margin:0">Aún no hay productos en el inventario.</p>':`<div class="tbl"><table class="wtable"><thead><tr><th></th><th>Producto</th><th>Precio</th><th>Estado en la web</th><th>En la web</th></tr></thead><tbody>${ps.map(p=>{const u=fotoUrl(p);return `<tr><td>${u?`<img src="${esc(u)}" alt="">`:'<span class="muted" style="font-size:11px">Sin foto</span>'}</td><td><b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.categoria||'Sin categoría')}${p.descripcionWeb?'':' · sin descripción'}</small></td><td class="mono">${money(p.precio)}</td><td>${num(p.cantidad)>0?'<span class="tag sri-ok">Disponible</span>':'<span class="tag penalizacion">Agotado</span>'}</td><td><label class="chk"><input type="checkbox" data-webtoggle="${p.id}" ${p.web?'checked':''}> ${p.web?'Sí':'No'}</label></td></tr>`}).join('')}</tbody></table></div>`}
+   <p class="muted" style="font-size:12.5px;margin:10px 0 0">Las fotos y la descripción se ponen en Inventario → Editar producto.</p></div>
+  <form class="panel" id="webForm"><h2>Datos de contacto en la web</h2><p class="sub">Esto es lo único de su negocio que ve el público.</p><div class="fgrid">${WEB_FIELDS.map(f=>fieldHtml({...f,id:'w_'+f.k},f.k==='ubicacionWeb'?(n[f.k]||'Conocoto, Quito, Ecuador'):n[f.k])).join('')}</div><div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn primary">Guardar datos de la web</button></div></form>`}
+
 /* ---------- Render ---------- */
 let rq=false,deferred=false;
 const typing=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.dataset.live!=='1'};
@@ -765,7 +827,7 @@ function render(){
   if(!allowed(cur))cur=firstAllowed();
   const n=S.negocio||{};
   $('#bizName').textContent=n.nombre||'Mi negocio';
-  $('#markTxt').textContent=initials(n.nombre||'Centro Mando');
+  if(!$('#markTxt').firstChild)$('#markTxt').innerHTML=LOGO_SVG;
   $('#nav').innerHTML=SECS.map(([k,l],i)=>!allowed(k)?'':`<a href="#${k}" ${k===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><span class="lb">${k==='personal'&&!can('col_ver')?'Mi ficha':l}</span><span class="n">${i+1}</span></a>`).join('');
   if(cur!=='balance')killCharts();
   $('#view').innerHTML=VIEWS[cur]();permPass($('#view'));
@@ -798,19 +860,29 @@ function contratoBlock(e){const l=CONTRATO_L[e.tipo||'empleado']||'Contrato',c=e
   if(!c)return pick?`<div class="contrato vacio">${pick}</div>`:'';
   return `<div class="contrato"><span class="ic">PDF</span><div class="cb"><b>${l}</b><small>${esc(c.nombre||'')}${c.bytes?' · '+kb(c.bytes):''}</small></div><button type="button" class="btn sm" data-act="preview" data-u="${esc(blobUrl(c.id))}" data-n="${esc(c.nombre||'Contrato')}" data-t="${esc('application/pdf')}">Ver</button>${pick}</div>`}
 let fotoBusy='';
-const fotoUrl=p=>p&&p.foto&&p.foto.id?blobUrl(p.foto.id):'';
-function fotoBlock(p){const u=fotoUrl(p);
+const MAX_FOTOS=4;
+const fotosDe=p=>p?(Array.isArray(p.fotos)&&p.fotos.length?p.fotos:p.foto&&p.foto.id?[p.foto]:[]):[];
+const pubUrl=id=>SBM?CDM_SB.url+'/storage/v1/object/public/fotos/'+String(id).split('/').map(encodeURIComponent).join('/'):'';
+const fotoSrc=f=>f?(f.pub&&SBM?pubUrl(f.id):blobUrl(f.id)):'';
+const fotoUrl=p=>fotoSrc(fotosDe(p)[0]);
+function fotoBlock(p){const fs=fotosDe(p),u=fotoSrc(fs[0]);
   if(fotoBusy===p.id)return `<div class="pfoto vacia"><span>Subiendo foto…</span></div>`;
-  const pick=lbl=>AS?`<label class="btn sm" for="pf_${p.id}">${lbl}<input class="fhid" type="file" id="pf_${p.id}" data-foto="${p.id}" accept="image/jpeg,image/png,image/webp"></label>`:'';
-  if(u)return `<div class="pfoto"><button type="button" class="pfimg" data-act="preview" data-u="${esc(u)}" data-n="${esc(p.nombre)}" data-t="${esc(p.foto.tipo||'image/jpeg')}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(u)}" alt="${esc(p.nombre)}" loading="lazy"></button>${AS?`<div class="pf-acc">${pick('Cambiar foto')}<button type="button" class="btn sm ghost" data-act="quitarFoto" data-id="${p.id}">Quitar</button></div>`:''}</div>`;
-  return AS?`<div class="pfoto vacia">${pick('＋ Añadir foto del producto')}</div>`:''}
-async function subirFoto(id,file){const p=byId('productos',id);if(!p||!AS)return;
-  const type=docType(file);if(!/^image\//.test(type)){toast('Elija una foto JPG, PNG o WEBP');return}
-  fotoBusy=id;render();let up;
-  try{up=await AS.upload(file,{type})}catch(err){fotoBusy='';render();toast(docErrMsg(err));return}
-  const old=p.foto?.id;
-  try{await put('productos',id,{...(byId('productos',id)||p),foto:{id:up.id,nombre:file.name,tipo:type,bytes:up.sizeBytes}})}catch(err){try{await AS.delete(up.id)}catch(_){}fotoBusy='';render();return}
-  if(old){try{await AS.delete(old)}catch(_){}}fotoBusy='';render();toast('Foto guardada')}
+  const pick=lbl=>AS&&fs.length<MAX_FOTOS?`<label class="btn sm" for="pf_${p.id}">${lbl}<input class="fhid" type="file" id="pf_${p.id}" data-foto="${p.id}" accept="image/jpeg,image/png,image/webp" multiple></label>`:'';
+  if(!fs.length)return AS?`<div class="pfoto vacia">${pick('＋ Añadir fotos del producto')}<small>Hasta ${MAX_FOTOS}. La primera es la principal en la web.</small></div>`:'';
+  return `<div class="pfoto">${u?`<button type="button" class="pfimg" data-act="preview" data-u="${esc(u)}" data-n="${esc(p.nombre)}" data-t="${esc(fs[0].tipo||'image/jpeg')}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(u)}" alt="${esc(p.nombre)}" loading="lazy"></button>`:''}
+   ${fs.length>1||AS?`<div class="pthumbs">${fs.map((f,i)=>{const fu=fotoSrc(f);return `<div class="pthumb ${i===0?'main':''}">${fu?`<button type="button" class="pv" data-act="fotoPrincipal" data-id="${p.id}" data-v="${i}" title="${i===0?'Foto principal':'Usar como principal'}"><img src="${esc(fu)}" alt="" loading="lazy"></button>`:''}${AS?`<button type="button" class="x" data-act="quitarFoto" data-id="${p.id}" data-v="${i}" aria-label="Quitar foto">×</button>`:''}</div>`}).join('')}${pick('＋')}</div>`:''}</div>`}
+async function subirFoto(id,files){const p=byId('productos',id);if(!p||!AS)return;
+  const lista=[...(files.length!==undefined?files:[files])].filter(f=>/^image\//.test(docType(f)));
+  if(!lista.length){toast('Elija fotos JPG, PNG o WEBP');return}
+  const ya=fotosDe(p),libres=MAX_FOTOS-ya.length;if(libres<=0){toast(`Máximo ${MAX_FOTOS} fotos por producto`);return}
+  fotoBusy=id;render();const nuevas=[];
+  for(const file of lista.slice(0,libres)){const type=docType(file);
+    try{const up=SBM?await sbAS.uploadPub(file,{type}):await AS.upload(file,{type});nuevas.push({id:up.id,pub:!!SBM,nombre:file.name,tipo:type,bytes:up.sizeBytes})}
+    catch(err){toast(docErrMsg(err))}}
+  if(nuevas.length){const cur=byId('productos',id)||p;const nv={...cur,fotos:[...fotosDe(cur),...nuevas]};delete nv.foto;
+    try{await put('productos',id,nv)}catch(err){for(const f of nuevas){try{SBM?await sbAS.deletePub(f.id):await AS.delete(f.id)}catch(_){}}}}
+  fotoBusy='';render();if(nuevas.length)toast(nuevas.length>1?`${nuevas.length} fotos guardadas`:'Foto guardada');if(lista.length>libres)toast(`Solo se guardaron ${libres}: máximo ${MAX_FOTOS} fotos por producto`)}
+async function borrarFotoArchivo(f){if(!f||!f.id)return;try{if(f.pub&&SBM)await sbAS.deletePub(f.id);else if(AS)await AS.delete(f.id)}catch(_){}}
 async function subirContrato(id,file){const e=byId('empleados',id);if(!e||!AS)return;
   if(!/pdf$/i.test(file.type||'')&&!/\.pdf$/i.test(file.name||'')){toast('Elija un archivo PDF');return}
   upBusy=id;render();let up;
@@ -1003,7 +1075,7 @@ function vInventario(){
     const c=num(p.costo),pr=num(p.precio),mg=pr>0?((pr-c)/pr*100):0,isLow=num(p.minimo)>0&&num(p.cantidad)<=num(p.minimo);
     return `<article class="card prod">
       ${fotoBlock(p)}
-      <div class="head"><div><h3>${esc(p.nombre)}</h3><p>${esc(p.categoria||'Sin categoría')} · ${esc(p.unidad||'unidad')}${enCamino(p.id)?` · <b class="pos">+${enCamino(p.id)} por recibir</b>`:''}</p></div>${isLow?'<span class="tag low">Stock bajo</span>':''}</div>
+      <div class="head"><div><h3>${esc(p.nombre)} ${p.web?'<span class="webtag">En la web</span>':''}</h3><p>${esc(p.categoria||'Sin categoría')} · ${esc(p.unidad||'unidad')}${enCamino(p.id)?` · <b class="pos">+${enCamino(p.id)} por recibir</b>`:''}</p></div>${isLow?'<span class="tag low">Stock bajo</span>':''}</div>
       <div class="trio">
         <label>Cantidad<div class="stepper"><button type="button" data-act="dec" data-id="${p.id}" aria-label="Restar uno">−</button><input type="number" id="q_${p.id}" data-f="cantidad" data-id="${p.id}" value="${esc(num(p.cantidad))}" inputmode="decimal"><button type="button" data-act="inc" data-id="${p.id}" aria-label="Sumar uno">+</button></div></label>
         <label>Costo $<input type="number" id="c_${p.id}" step="0.01" data-f="costo" data-id="${p.id}" value="${esc(c)}" inputmode="decimal"></label>
@@ -1049,11 +1121,14 @@ const PROD_FIELDS=()=>[
   {k:'ganancia',l:'Ganancia deseada (%)',type:'number',ph:`Si lo deja vacío: ${precioCfg().g}%`},
   {k:'precio',l:'Precio de venta ($), solo productos',type:'number',ph:'Vacío = usar el sugerido'},
   {k:'codigo',l:'Código (va en la factura)',ph:'Vacío = se genera solo'},
-  {k:'ivaTarifa',l:'IVA del producto',type:'select',opts:TARIFAS}
+  {k:'ivaTarifa',l:'IVA del producto',type:'select',opts:TARIFAS},
+  {k:'web',l:'Mostrar en la página web',type:'checkbox',full:1},
+  {k:'destacado',l:'Destacarlo en la web (aparece primero)',type:'checkbox',full:1},
+  {k:'descripcionWeb',l:'Descripción para la web (la ven los clientes)',type:'textarea',full:1,ph:'Ej. Réplica eléctrica de metal, ideal para empezar. Incluye batería y cargador.'}
 ];
 function prodForm(p){
   openForm({title:p?`Editar ${claseDe(p)==='materia'?'materia prima':'producto'}`:`Añadir ${UI.invTab==='materia'?'materia prima':'producto'}`,fields:PROD_FIELDS(),values:p?{ivaTarifa:'15',...p,clase:claseDe(p)}:{unidad:'unidad',cantidad:0,minimo:0,clase:UI.invTab,ivaTarifa:'15'},
-    submit:async v=>{await put('productos',p?p.id:uid(),{...(p||{}),...v,cantidad:num(v.cantidad),minimo:num(v.minimo),costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia),precio:v.clase==='materia'?num(v.precio):v.precio===''?sugerido({costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia)}):num(v.precio)});UI.invTab=v.clase==='materia'?'materia':'producto';toast(p?'Guardado':'Añadido al inventario')}});
+    submit:async v=>{await put('productos',p?p.id:uid(),{...(p||{}),...v,web:!!v.web,destacado:!!v.destacado,cantidad:num(v.cantidad),minimo:num(v.minimo),costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia),precio:v.clase==='materia'?num(v.precio):v.precio===''?sugerido({costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia)}):num(v.precio)});UI.invTab=v.clase==='materia'?'materia':'producto';toast(p?'Guardado':'Añadido al inventario')}});
 }
 
 /* ---------- 3. Archivo digital ---------- */
@@ -1086,8 +1161,14 @@ function archNegocio(){
     <dt>Movimientos</dt><dd class="mono">${S.movimientos.length}</dd>
     <dt>Documentos archivados</dt><dd class="mono">${S.documentos.length}</dd>
     <dt>Primer registro</dt><dd class="mono">${fDate(S.movimientos.map(m=>m.fecha).sort()[0])}</dd>
-  </dl></div></div>${docsPanel()}`;
+  </dl>${isDueno()?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><h3 style="margin:0 0 4px;font-size:15px">Respaldo de datos</h3><p class="sub" style="margin:0 0 10px">Descarga una copia de todos los registros (archivo .json). Guárdela en su PC o en Drive una vez por semana.</p><button class="btn" type="button" data-act="respaldo">Descargar respaldo</button></div>`:''}</div></div>${docsPanel()}`;
 }
+function descargarRespaldo(){
+  const data={sistema:'Centro de Mando',fecha:new Date().toISOString(),negocio:S.negocio,caja:S.caja};
+  COLS.filter(c=>c!=='accesos').forEach(c=>data[c]=S[c]);
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`respaldo-centro-de-mando-${today()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Respaldo descargado')}
 /* ---------- Documentos del negocio ---------- */
 const kb=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const DOC_CATS=['Permisos municipales','RUC y SRI','Contratos de empleados','Bomberos','Arriendo del local','Seguros','Escrituras y constitución','Otros'];
@@ -1791,7 +1872,7 @@ function drawBalance(){
 }
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(cur==='balance')render()})}catch(e){}
 try{new MutationObserver(()=>{if(cur==='balance')render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
-const VIEWS={personal:vPersonal,inventario:vInventario,archivo:vArchivo,historial:vHistorial,movimientos:vMovimientos,caja:vCaja,balance:vBalance};
+const VIEWS={personal:vPersonal,inventario:vInventario,archivo:vArchivo,historial:vHistorial,movimientos:vMovimientos,caja:vCaja,balance:vBalance,web:vWeb};
 
 /* ---------- Diálogos ---------- */
 function fieldHtml(f,val){
@@ -1849,11 +1930,11 @@ let tt;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clea
 /* ---------- Eventos ---------- */
 const byId=(c,id)=>S[c].find(x=>x.id===id);
 const ACT_PERM={addEmp:'col_gest',editEmp:'col_gest',bono:'col_gest',penal:'col_gest',delEmp:'col_gest',delAdj:'col_gest',inhabilitar:'col_gest',reactivar:'col_gest',addSocio:'col_gest',editSocio:'col_gest',pagarSocio:'col_gest',pagarSueldo:'col_gest',addProv:'col_gest',editProv:'col_gest',tareaDel:'col_gest',verSalida:'col_ver',tipoCol:'col_ver',compraProv:'mov_compra',
- addProd:'inv_edit',editProd:'inv_edit',delProd:'inv_edit',inc:'inv_edit',dec:'inv_edit',quitarFoto:'inv_edit',precioCfg:'inv_edit',usarSug:'inv_edit',recibir:'inv_recep',nuevaCompraPend:'mov_compra',
+ addProd:'inv_edit',editProd:'inv_edit',delProd:'inv_edit',inc:'inv_edit',dec:'inv_edit',quitarFoto:'inv_edit',fotoPrincipal:'inv_edit',precioCfg:'inv_edit',usarSug:'inv_edit',recibir:'inv_recep',nuevaCompraPend:'mov_compra',
  clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
  detMov:'hist_ver',editMov:'mov_edit',delMov:'mov_edit',cobro:'mov_edit',
  cajaSel:'caja_ver',cajaMas:'caja_ver',verTr:'caja_ver',cajaCfg:'caja_gest',traspaso:'caja_gest',acreditar:'caja_gest',arqueo:'caja_gest',arqAjuste:'caja_gest',delTr:'caja_gest',
- per:'bal_ver',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
+ per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
 const ACT_FREE=new Set(['logout','addItem','delItem','resetMov','cancelEdit','preview','prevBack','itClase']);
 function puede(act,id,v){const r=perm();if(!r)return false;if(r==='dueno')return true;
   if(act.startsWith('acc')||act==='clearEj')return false;
@@ -1877,6 +1958,11 @@ document.addEventListener('click',async e=>{
   if(!puede(b.dataset.act,id,v)){e.preventDefault();toast('Su usuario no tiene permiso para hacer esto');return}
   switch(b.dataset.act){
     case'logout':logout('Sesión cerrada.');break;
+    case'resF':UI.resF=v;render();break;
+    case'copiarUrl':{const t=$('#webUrlTxt');try{await navigator.clipboard.writeText(t.value);toast('Dirección copiada')}catch(_){t.select();toast('Selecciónela y cópiela')}break}
+    case'resPub':case'resOcultar':{const {error}=await sb.from('resenas').update({estado:b.dataset.act==='resPub'?'publicada':'oculta',motivo:null}).eq('id',id);if(error)toast(errMsg(error));else{toast(b.dataset.act==='resPub'?'Reseña publicada':'Reseña oculta');sbResenas()}break}
+    case'resBorrar':{const r=RESENAS.find(x=>x.id===id);openConfirm('Borrar reseña',`Se borrará para siempre la reseña de ${r?r.nombre:'este cliente'}.`,'Borrar',async()=>{const {error}=await sb.from('resenas').delete().eq('id',id);if(error)toast(errMsg(error));else{toast('Reseña borrada');sbResenas()}});break}
+    case'respaldo':descargarRespaldo();break;
     case'novedad':novForm();break;
     case'verNov':verNovedades();break;
     case'novMov':{const n=byId('novedades',id);if(n)novAMov(n);break}
@@ -1892,7 +1978,7 @@ document.addEventListener('click',async e=>{
     case'delAdj':{e.preventDefault();const a=byId('ajustes',id);const linked=a&&a.movId&&byId('movimientos',a.movId);openConfirm('Borrar registro',linked?`Se borrará este bono y también su egreso de ${money(linked.total)} en el balance.`:'Se borrará este premio o castigo del historial.','Borrar',async()=>{if(linked)await removeDoc('movimientos',linked.id);await removeDoc('ajustes',id);toast('Registro borrado')});break}
     case'addProd':prodForm();break;
     case'editProd':prodForm(byId('productos',id));break;
-    case'delProd':{const p=byId('productos',id);openConfirm('Quitar producto',`Se quitará ${p.nombre} del inventario. Las ventas pasadas se conservan.`,'Quitar',async()=>{await removeDoc('productos',id);if(p.foto?.id&&AS){try{await AS.delete(p.foto.id)}catch(_){}}toast('Producto quitado')});break}
+    case'delProd':{const p=byId('productos',id);openConfirm('Quitar producto',`Se quitará ${p.nombre} del inventario. Las ventas pasadas se conservan.`,'Quitar',async()=>{await removeDoc('productos',id);for(const f of fotosDe(p))await borrarFotoArchivo(f);toast('Producto quitado')});break}
     case'inc':case'dec':{const p=byId('productos',id);if(!p)break;const n=Math.max(0,num(p.cantidad)+(b.dataset.act==='inc'?1:-1));await put('productos',id,{...p,cantidad:n}).catch(()=>{});break}
     case'arch':UI.arch=v;render();break;
     case'clearF':UI.fDesde=UI.fHasta=UI.fProd=UI.fCli=UI.fMet='';render();break;
@@ -1910,7 +1996,8 @@ document.addEventListener('click',async e=>{
     case'per':UI.per=v;render();break;
     case'recibir':{const m=byId('movimientos',id);if(m)recibirForm(m);break}
     case'nuevaCompraPend':mf=blankMov('compra');mf.recepcion='pagado';go('movimientos');window.scrollTo(0,0);break;
-    case'quitarFoto':{const p=byId('productos',id);if(!p||!p.foto)break;openConfirm('Quitar foto',`Se quitará la foto de ${p.nombre}.`,'Quitar foto',async()=>{const old=p.foto.id;const nv={...p};delete nv.foto;await put('productos',id,nv);if(AS){try{await AS.delete(old)}catch(_){}}toast('Foto quitada')});break}
+    case'quitarFoto':{const p=byId('productos',id),fs=fotosDe(p),k=+v||0,f=fs[k];if(!p||!f)break;openConfirm('Quitar foto',`Se quitará esta foto de ${p.nombre}.`,'Quitar foto',async()=>{const nv={...p,fotos:fs.filter((_,i)=>i!==k)};delete nv.foto;await put('productos',id,nv);await borrarFotoArchivo(f);toast('Foto quitada')});break}
+    case'fotoPrincipal':{const p=byId('productos',id),fs=fotosDe(p),k=+v||0;if(!p||!fs[k])break;if(k===0){verDoc(fotoSrc(fs[0]),p.nombre,fs[0].tipo||'image/jpeg');break}const nf=[fs[k],...fs.filter((_,i)=>i!==k)];const nv={...p,fotos:nf};delete nv.foto;await put('productos',id,nv);toast('Foto principal cambiada');break}
     case'preview':{const bk=b.dataset.back,bid=id;verDoc(b.dataset.u,b.dataset.n||'Documento',b.dataset.t||'application/pdf',bk?()=>{if(bk==='venta'){const m=byId('movimientos',bid);if(m)showFactura(m)}else{const i=byId('inversiones',bid);if(i)showInv(i)}}:null);break}
     case'prevBack':{const f=PREV_BACK;PREV_BACK=null;PV++;if(f)f();break}
     case'addInv':invForm();break;
@@ -1981,17 +2068,21 @@ $('#view').addEventListener('change',async e=>{
   const el=e.target;
   if((el.dataset.etapa&&!can('inv_recep'))||(el.dataset.foto&&!can('inv_edit'))||(el.dataset.contrato&&!can('col_gest'))||(el.dataset.f&&!can('inv_edit'))){toast('Su usuario no tiene permiso para hacer esto');render();return}
   if(el.dataset.etapa){const m=byId('movimientos',el.dataset.etapa);if(!m)return;await put('movimientos',m.id,{...m,etapa:el.value,historialEtapas:[...(m.historialEtapas||[]),{etapa:el.value,fecha:today()}]}).catch(()=>{});toast('Etapa: '+etapaL(el.value));return}
-  if(el.dataset.foto&&el.files&&el.files[0]){subirFoto(el.dataset.foto,el.files[0]);return}
+  if(el.dataset.foto&&el.files&&el.files.length){subirFoto(el.dataset.foto,el.files);return}
+  if(el.dataset.webtoggle){if(!can('web_gest')&&!can('inv_edit')){render();return}const p=byId('productos',el.dataset.webtoggle);if(p){try{await put('productos',p.id,{...p,web:el.checked});toast(el.checked?`${p.nombre} ahora se ve en la web`:`${p.nombre} ya no se ve en la web`)}catch(_){render()}}return}
   if(el.dataset.contrato&&el.files&&el.files[0]){subirContrato(el.dataset.contrato,el.files[0]);return}
   if(el.dataset.f&&el.dataset.id){const p=byId('productos',el.dataset.id);if(!p)return;const val=Math.max(0,num(el.value));if(num(p[el.dataset.f])===val)return;await put('productos',p.id,{...p,[el.dataset.f]:val}).catch(()=>{});toast('Guardado')}
 });
 $('#view').addEventListener('submit',async e=>{
-  const okS=e.target.id==='movForm'?can('mov_'+mf.tipo)&&(!mf.id||can('mov_edit')):e.target.id==='negForm'?can('arch_edit'):e.target.classList.contains('tarea-add')?can('col_gest'):true;
+  const okS=e.target.id==='movForm'?can('mov_'+mf.tipo)&&(!mf.id||can('mov_edit')):e.target.id==='negForm'?can('arch_edit'):e.target.id==='webForm'?can('web_gest'):e.target.classList.contains('tarea-add')?can('col_gest'):true;
   if(!okS){e.preventDefault();toast('Su usuario no tiene permiso para hacer esto');return}
   if(e.target.classList&&e.target.classList.contains('tarea-add')){e.preventDefault();const id=e.target.dataset.id,t=($('#ta_'+id)?.value||'').trim(),f=$('#tf_'+id)?.value||'';
     if(!t){toast('Escriba la tarea primero');return}
     $('#ta_'+id).value='';$('#ta_'+id).blur();await setTareas(id,ts=>[...ts,{id:uid(),t,fecha:f,hecha:false,creada:Date.now()}]);toast('Tarea asignada');return}
   if(e.target.id==='movForm'){e.preventDefault();await saveMov()}
+  if(e.target.id==='webForm'){e.preventDefault();if(!can('web_gest'))return;const n={...(S.negocio||{})};WEB_FIELDS.forEach(f=>n[f.k]=$('#w_'+f.k).value.trim());
+    for(const k of ['instagram','facebook','tiktok','googleResenas'])if(n[k]&&!/^https:\/\//i.test(n[k])){toast('Los enlaces deben empezar con https://');return}
+    await putNegocio(n).then(()=>toast('Datos de la web guardados'),()=>{});return}
   if(e.target.id==='negForm'){e.preventDefault();const n={...(S.negocio||{})};NEG_FIELDS.forEach(f=>n[f.k]=$('#n_'+f.k).value.trim());await putNegocio(n).then(()=>toast('Datos del negocio guardados')).catch(()=>{});render()}
 });
 $('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f){e.target.blur()}});

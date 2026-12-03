@@ -9,6 +9,13 @@ Es una **aplicación web instalable (PWA)**: funciona en Windows, Android y en c
 - **Permisos reales:** el servidor (reglas RLS) decide qué puede ver y cambiar cada persona, según el checklist de permisos que el dueño marca en *Colaboradores*.
 - **Primer uso:** la app pide crear la **cuenta del dueño**. Después, solo el dueño crea los accesos de los demás.
 
+## Página web (catálogo)
+
+- Dirección: `/tienda/` dentro de esta misma publicación.
+- Muestra solo los productos marcados **"Mostrar en la web"**, con fotos, precio, descripción y **Disponible/Agotado** (nunca la cantidad ni el costo).
+- Reseñas: se publican solas; las que tienen groserías o enlaces quedan en revisión. Se manejan en la sección **Página web** del sistema.
+- Logo y archivos de marca: carpeta `marca/`.
+
 ## Instalarla
 
 - **PC (Chrome o Edge):** abrir la dirección de la app → ícono de instalar en la barra de direcciones.
