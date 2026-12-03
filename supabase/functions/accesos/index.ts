@@ -66,7 +66,8 @@ Deno.serve(async (req) => {
       for (const k of PERMS) if (pin[k] === true) permisos[k] = true;
       if (!colId) return json({ error: 'Falta el colaborador.' }, 400);
       if (!emailOk(email)) return json({ error: 'El usuario debe ser un correo válido.' }, 400);
-      if (password && password.length < 6) return json({ error: 'La contraseña debe tener al menos 6 caracteres.' }, 400);
+      if (password && password.length < 8) return json({ error: 'La contraseña debe tener al menos 8 caracteres.' }, 400);
+      if (email.length > 120) return json({ error: 'El correo es demasiado largo.' }, 400);
       const { data: col } = await admin.from('registros').select('data').eq('col', 'empleados').eq('id', colId).maybeSingle();
       if (!col) return json({ error: 'Ese colaborador no existe.' }, 404);
       if ((col.data as Record<string, unknown>)?.tipo === 'proveedor') return json({ error: 'Los proveedores no pueden tener acceso.' }, 400);

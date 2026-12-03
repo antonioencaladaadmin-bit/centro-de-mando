@@ -7,6 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Centro de Mando">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://zwmrszogwhvewqedtypa.supabase.co; connect-src 'self' https://zwmrszogwhvewqedtypa.supabase.co wss://zwmrszogwhvewqedtypa.supabase.co https://cdnjs.cloudflare.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<style>html.cdm-framed body{display:none!important}</style>
+<script>if(window.top!==window.self){document.documentElement.className+=' cdm-framed';try{window.top.location=window.self.location}catch(e){}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -555,10 +560,11 @@ const sbDb={
     onSnapshot:(cb)=>{(SBL[c]||(SBL[c]=[])).push(()=>cb({docs:[...sbMap(c).entries()].map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:!SB_LISTO}}));if(SB_LISTO)sbEmit(c);return()=>{}}}),
   doc:path=>{const [c,id]=path.split('/');return sbDb.collection(c).doc(id)}};
 const sbAS={
-  upload:async(blob,o={})=>{const t=o.type||blob.type||'application/octet-stream';const ext=(t.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin';const path=uid()+'.'+ext;
+  upload:async(blob,o={})=>{const t=o.type||blob.type||'application/octet-stream';if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(t))throw{code:'unsupported_type'};if(blob.size>20*1048576)throw{code:'too_large'};
+    const ext=t==='application/pdf'?'pdf':t.split('/')[1].replace('jpeg','jpg');const carpeta=['col','doc','ven','inv'].includes(o.carpeta)?o.carpeta:'doc';const path=carpeta+'/'+uid()+'.'+ext;
     const {error}=await sb.storage.from('archivos').upload(path,blob,{contentType:t,upsert:false});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
   delete:async id=>{const {error}=await sb.storage.from('archivos').remove([id]);if(error)throw error},
-  uploadPub:async(blob,o={})=>{const t=o.type||blob.type||'image/jpeg';const ext=(t.split('/')[1]||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg';const path='p/'+uid()+'.'+ext;
+  uploadPub:async(blob,o={})=>{const t=o.type||blob.type||'image/jpeg';if(!/^image\/(jpeg|png|webp)$/.test(t))throw{code:'unsupported_type'};if(blob.size>10*1048576)throw{code:'too_large'};const ext=(t.split('/')[1]||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg';const path='p/'+uid()+'.'+ext;
     const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:t,upsert:false,cacheControl:'31536000'});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
   deletePub:async id=>{const {error}=await sb.storage.from('fotos').remove([id]);if(error)throw error}};
 const BURL={},BPEND=new Set();let bT=0;
@@ -691,7 +697,8 @@ async function doLogin(u,pw){
   render();toast(`Hola, ${(c.nombre||'').split(' ')[0]}`);return ''}
 function logout(msg){if(SBM){gateMsg=msg||'';mf=blankMov();closeDlg();sb.auth.signOut().catch(()=>{});return}SES=null;saveSes();gateMsg=msg||'';mf=blankMov();closeDlg();render()}
 ['click','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{LAST=Date.now()},true));
-setInterval(()=>{if((SES||SBM&&SB_UID)&&!isDueno()&&perm()&&Date.now()-LAST>IDLE_MS)logout('Su sesión se cerró por 1 hora sin uso.')},60000);
+setInterval(()=>{if(SBM&&SB_UID&&isDueno()&&Date.now()-LAST>8*IDLE_MS){logout('Por seguridad, su sesión se cerró tras 8 horas sin uso.');return}
+  if((SES||SBM&&SB_UID)&&!isDueno()&&perm()&&Date.now()-LAST>IDLE_MS)logout('Su sesión se cerró por 1 hora sin uso.')},60000);
 function accesoBlock(e){const a=accDe(e.id),d=isDueno();
   if(!a)return d?`<div class="acc off"><div><b>Sin acceso al sistema</b><small>No puede iniciar sesión.</small></div><button class="btn sm" data-act="accDar" data-id="${e.id}">Dar acceso</button></div>`:'';
   const est=a.activo===false?'<span class="tag penalizacion">Desactivado</span>':a.sb?(a.ultimoIngreso?'<span class="tag sri-ok">Activo</span>':'<span class="tag plain">Esperando primer ingreso</span>'):a.userId?'<span class="tag sri-ok">Cuenta vinculada</span>':'<span class="tag plain">Esperando primer ingreso</span>';
@@ -704,7 +711,7 @@ function accForm(e){const a=accDe(e.id),pm=a?permsDe(a):Object.fromEntries(PRESE
    <div class="fgrid">
     <label class="f">Usuario o correo *<input type="text" id="ac_user" value="${esc(a?a.usuario:sug)}" autocapitalize="none" spellcheck="false" placeholder="Ej. maria.lopez o su correo"></label>
     <span></span>
-    <label class="f">${a?'Nueva contraseña (vacío = no cambiar)':'Contraseña *'}<input type="password" id="ac_p1" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+    <label class="f">${a?'Nueva contraseña (vacío = no cambiar)':'Contraseña *'}<input type="password" id="ac_p1" autocomplete="new-password" placeholder="Mínimo ${SBM?8:6} caracteres"></label>
     <label class="f">Repita la contraseña${a?'':' *'}<input type="password" id="ac_p2" autocomplete="new-password"></label>
     ${a?`<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="ac_act" ${a.activo!==false?'checked':''}> Acceso activo (si lo desmarca, no podrá ingresar)</label>`:''}
     ${a&&a.userId&&!SBM?`<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="ac_desv"> Desvincular de su cuenta de Claude (si cambió de cuenta; se vuelve a vincular en su próximo ingreso)</label>`:''}
@@ -723,7 +730,8 @@ function accForm(e){const a=accDe(e.id),pm=a?permsDe(a):Object.fromEntries(PRESE
     const u=$('#ac_user').value.trim().toLowerCase(),p1=$('#ac_p1').value,p2=$('#ac_p2').value;
     if(SBM){const em=aEmail(u);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return bad('Escriba un correo válido o un usuario sin espacios.');
       if(S.accesos.some(x=>x.id!==e.id&&(x.email||'')===em))return bad('Ese usuario ya lo tiene otra persona.');
-      if((!a||p1)&&p1.length<6)return bad('La contraseña debe tener al menos 6 caracteres.');if((!a||p1)&&p1!==p2)return bad('Las contraseñas no coinciden.');
+      if((!a||p1)&&p1.length<8)return bad('La contraseña debe tener al menos 8 caracteres.');if((!a||p1)&&p1!==p2)return bad('Las contraseñas no coinciden.');
+      if(p1&&(/^(.)\1+$/.test(p1)||/^(12345678|123456789|password|contraseña|qwerty123)$/i.test(p1)))return bad('Esa contraseña es muy fácil de adivinar. Use una más segura.');
       const permisos={};F.querySelectorAll('input[name=perm]').forEach(x=>{if(x.checked)permisos[x.value]=true});
       const btn=F.querySelector('.primary');btn.disabled=true;btn.textContent='Guardando…';
       try{await sbFn({accion:'guardar',colaborador_id:e.id,email:em,password:p1||'',permisos,activo:a?$('#ac_act').checked:true});await sbResync(true)}
@@ -843,7 +851,7 @@ function head(i,title,actions=''){
   if(estado==='error')ban+=`<div class="banner">No se pudo acceder a los datos guardados en esta vista.</div>`;
   const nP=novPend().length;if(nP&&can('nov_rev'))ban+=`<div class="banner info">Hay ${nP} novedad${nP>1?'es':''} reportada${nP>1?'s':''} por su equipo para revisar. <button class="btn sm" data-act="verNov">Revisar</button></div>`;
   if(ej&&isDueno())ban+=`<div class="banner">Hay registros de ejemplo para que veas cómo funciona todo. Cuando empieces con tus datos reales, bórralos. <button class="btn sm" data-act="clearEj">Borrar ejemplos</button></div>`;
-  return `<div class="top"><div><div class="eyebrow">Sección ${i} · ${esc(n.nombre||'Mi negocio')}</div><h1>${title}</h1><div class="hello">${isDueno()?`Hola, <b>Antonio</b>${n.socia?` · Socia: ${esc(n.socia)}`:''}`:`Hola, <b>${esc(quien(SES&&SES.colId))}</b> <span class="rolchip">${esc(rolLabel(sesAcceso()))}</span><button class="btn sm ghost" data-act="logout">Cerrar sesión</button>`}</div></div><div class="bar">${actions}</div></div>${ban}`;
+  return `<div class="top"><div><div class="eyebrow">Sección ${i} · ${esc(n.nombre||'Mi negocio')}</div><h1>${title}</h1><div class="hello">${isDueno()?`Hola, <b>Antonio</b>${n.socia?` · Socia: ${esc(n.socia)}`:''}${SBM?'<button class="btn sm ghost" data-act="logout">Cerrar sesión</button>':''}`:`Hola, <b>${esc(quien(SES&&SES.colId))}</b> <span class="rolchip">${esc(rolLabel(sesAcceso()))}</span><button class="btn sm ghost" data-act="logout">Cerrar sesión</button>`}</div></div><div class="bar">${actions}</div></div>${ban}`;
 }
 const emptyState=(t,s,btn='')=>`<div class="empty"><b>${t}</b><span>${s}</span>${btn}</div>`;
 const loadingNote=()=>estado==='cargando'?`<div class="empty"><span>Cargando datos…</span></div>`:null;
@@ -886,7 +894,7 @@ async function borrarFotoArchivo(f){if(!f||!f.id)return;try{if(f.pub&&SBM)await 
 async function subirContrato(id,file){const e=byId('empleados',id);if(!e||!AS)return;
   if(!/pdf$/i.test(file.type||'')&&!/\.pdf$/i.test(file.name||'')){toast('Elija un archivo PDF');return}
   upBusy=id;render();let up;
-  try{up=await AS.upload(file,{type:'application/pdf'})}catch(err){upBusy='';render();toast(docErrMsg(err));return}
+  try{up=await AS.upload(file,{type:'application/pdf',carpeta:'col'})}catch(err){upBusy='';render();toast(docErrMsg(err));return}
   const old=e.contrato?.id;
   try{await put('empleados',id,{...(byId('empleados',id)||e),contrato:{id:up.id,nombre:file.name,bytes:up.sizeBytes,subido:Date.now()}})}catch(err){try{await AS.delete(up.id)}catch(_){}upBusy='';render();return}
   if(old){try{await AS.delete(old)}catch(_){}}
@@ -1135,8 +1143,9 @@ function prodForm(p){
 const ventas=()=>S.movimientos.filter(m=>m.tipo==='venta');
 function vArchivo(){
   if(UI.arch==='inversion'&&!can('arch_inv'))UI.arch='negocio';if(UI.arch!=='inversion'&&!can('arch_ver'))UI.arch='inversion';
-  const tabs=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${UI.arch==='negocio'}" data-act="arch" data-v="negocio">Datos del negocio</button><button role="tab" aria-selected="${UI.arch==='facturas'}" data-act="arch" data-v="facturas">Ventas y clientes</button><button role="tab" aria-selected="${UI.arch==='inversion'}" data-act="arch" data-v="inversion">Inversión</button></div>`;
-  return head(3,'Archivo digital')+tabs+(UI.arch==='negocio'?archNegocio():UI.arch==='inversion'?archInversion():archFacturas());
+  const tabs=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${UI.arch==='negocio'}" data-act="arch" data-v="negocio">Datos del negocio</button><button role="tab" aria-selected="${UI.arch==='facturas'}" data-act="arch" data-v="facturas">Ventas y clientes</button><button role="tab" aria-selected="${UI.arch==='inversion'}" data-act="arch" data-v="inversion">Inversión</button>${SBM&&isDueno()?`<button role="tab" aria-selected="${UI.arch==='seguridad'}" data-act="arch" data-v="seguridad">Seguridad</button>`:''}</div>`;
+  if(UI.arch==='seguridad'&&!(SBM&&isDueno()))UI.arch='negocio';
+  return head(3,'Archivo digital')+tabs+(UI.arch==='negocio'?archNegocio():UI.arch==='inversion'?archInversion():UI.arch==='seguridad'?archSeguridad():archFacturas());
 }
 const NEG_FIELDS=[
   {k:'nombre',l:'Nombre comercial'},{k:'razonSocial',l:'Razón social (su nombre legal, como en el RUC)'},
@@ -1169,6 +1178,15 @@ function descargarRespaldo(){
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`respaldo-centro-de-mando-${today()}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Respaldo descargado')}
+let AUD=null,AUD_CARGA=false;
+const COL_L={empleados:'Colaborador',ajustes:'Bono o castigo',productos:'Producto',movimientos:'Movimiento',documentos:'Documento',traspasos:'Traspaso',inversiones:'Inversión',novedades:'Novedad',config:'Configuración',resenas:'Reseña'};
+async function cargarAuditoria(){if(!sb||AUD_CARGA)return;AUD_CARGA=true;const {data,error}=await sb.from('auditoria').select('id,cuando,quien_email,accion,col,rid,antes,despues').order('cuando',{ascending:false}).limit(200);AUD_CARGA=false;AUD=error?[]:data||[];render()}
+function audNombre(a){const d=a.despues||a.antes||{};return d.documento||d.nombre||d.concepto||d.comentario||a.rid}
+function audCambios(a){if(a.accion==='borro'||!a.antes||!a.despues)return'';const ks=[...new Set([...Object.keys(a.antes),...Object.keys(a.despues)])].filter(k=>JSON.stringify(a.antes[k])!==JSON.stringify(a.despues[k])&&!['editado','actualizado'].includes(k));return ks.slice(0,6).join(', ')+(ks.length>6?'…':'')}
+function archSeguridad(){if(AUD===null){cargarAuditoria();return '<div class="panel"><p class="muted" style="margin:0">Cargando registro de cambios…</p></div>'}
+  return `<div class="panel"><h2>Registro de cambios</h2><p class="sub">Cada vez que alguien <b>cambia o borra</b> algo, queda anotado aquí con la fecha, quién fue y cómo estaba antes. Nadie más que usted puede ver este registro, y nadie puede borrarlo desde la app. Se guarda 1 año.</p>
+   <div class="bar" style="margin:6px 0 12px"><button class="btn sm" type="button" data-act="audRecargar">Actualizar</button></div>
+   ${!AUD.length?'<p class="muted" style="margin:0">Todavía no hay cambios registrados.</p>':`<div class="tbl"><table class="wtable"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué hizo</th><th>Registro</th><th>Campos cambiados</th></tr></thead><tbody>${AUD.map(a=>`<tr><td class="mono" style="white-space:nowrap">${new Date(a.cuando).toLocaleString('es-EC',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(deEmail(a.quien_email||'')||'—')}</td><td>${a.accion==='borro'?'<span class="tag penalizacion">Borró</span>':'<span class="tag plain">Cambió</span>'}</td><td>${esc(COL_L[a.col]||a.col)}: <b>${esc(String(audNombre(a)).slice(0,60))}</b></td><td class="muted">${esc(audCambios(a))}</td></tr>`).join('')}</tbody></table></div>`}</div>`}
 /* ---------- Documentos del negocio ---------- */
 const kb=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const DOC_CATS=['Permisos municipales','RUC y SRI','Contratos de empleados','Bomberos','Arriendo del local','Seguros','Escrituras y constitución','Otros'];
@@ -1210,7 +1228,7 @@ function docForm(d){
     if(!d&&!f)return fail('Elija el PDF o la foto del documento.');
     let type='';if(f){type=docType(f);if(!type)return fail('Solo se aceptan PDF o fotos (JPG, PNG o WEBP).');if(f.size>20*1024*1024)return fail('El archivo pesa más de 20 MB.')}
     btn.disabled=true;btn.textContent=f?'Subiendo…':'Guardando…';
-    let up=null;if(f){try{up=await AS.upload(f,{type})}catch(err){return fail(docErrMsg(err))}}
+    let up=null;if(f){try{up=await AS.upload(f,{type,carpeta:'doc'})}catch(err){return fail(docErrMsg(err))}}
     const id=d?d.id:uid();
     const rec={...(d||{}),nombre,categoria:$('#d_cat').value.trim(),vence:$('#d_vence').value,descripcion:$('#d_desc').value.trim(),actualizado:Date.now()};
     delete rec.id;if(!d)rec.creado=Date.now();
@@ -1280,7 +1298,7 @@ async function uploadSri(id,file){
   const v=byId('movimientos',id);if(!v||!AS)return;
   if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name)){sriShowErr('Elija un archivo PDF.');return}
   sriBusy=id;showFactura(v);
-  let up;try{up=await AS.upload(file,{type:'application/pdf'})}catch(e){sriBusy='';showFactura(v);sriShowErr(sriErrMsg(e));return}
+  let up;try{up=await AS.upload(file,{type:'application/pdf',carpeta:'ven'})}catch(e){sriBusy='';showFactura(v);sriShowErr(sriErrMsg(e));return}
   const old=v.pdfSri;const nv={...v,pdfSri:up.id,pdfNombre:file.name,pdfBytes:up.sizeBytes,pdfSubido:Date.now()};
   try{await put('movimientos',id,nv)}catch(e){try{await AS.delete(up.id)}catch(_){}sriBusy='';showFactura(v);return}
   if(old){try{await AS.delete(old)}catch(_){}}
@@ -1830,7 +1848,7 @@ function showInv(i){const a=i.archivo;
   <footer><button type="button" class="btn bad" data-act="delInv" data-id="${i.id}">Eliminar</button><button type="button" class="btn" data-act="editInv" data-id="${i.id}">Editar</button><button type="button" class="btn primary" data-close>Listo</button></footer>`)}
 document.getElementById('dlg').addEventListener('change',async e=>{const el=e.target;if(el.id!=='invFile'||!el.files||!el.files[0]||!AS)return;
   const f=el.files[0],id=el.dataset.id,i=byId('inversiones',id);if(!i)return;const type=docType(f);if(!type){toast('Solo se aceptan PDF o fotos');return}
-  invBusy=id;showInv(i);let up;try{up=await AS.upload(f,{type})}catch(err){invBusy='';showInv(i);toast(docErrMsg(err));return}
+  invBusy=id;showInv(i);let up;try{up=await AS.upload(f,{type,carpeta:'inv'})}catch(err){invBusy='';showInv(i);toast(docErrMsg(err));return}
   const old=i.archivo?.id;const nv={...(byId('inversiones',id)||i),archivo:{id:up.id,nombre:f.name,tipo:type,bytes:up.sizeBytes}};
   try{await put('inversiones',id,nv)}catch(err){try{await AS.delete(up.id)}catch(_){}invBusy='';showInv(i);return}
   if(old){try{await AS.delete(old)}catch(_){}}invBusy='';if(dlg.open)showInv(nv);toast('Comprobante guardado')});
@@ -1963,6 +1981,7 @@ document.addEventListener('click',async e=>{
     case'resPub':case'resOcultar':{const {error}=await sb.from('resenas').update({estado:b.dataset.act==='resPub'?'publicada':'oculta',motivo:null}).eq('id',id);if(error)toast(errMsg(error));else{toast(b.dataset.act==='resPub'?'Reseña publicada':'Reseña oculta');sbResenas()}break}
     case'resBorrar':{const r=RESENAS.find(x=>x.id===id);openConfirm('Borrar reseña',`Se borrará para siempre la reseña de ${r?r.nombre:'este cliente'}.`,'Borrar',async()=>{const {error}=await sb.from('resenas').delete().eq('id',id);if(error)toast(errMsg(error));else{toast('Reseña borrada');sbResenas()}});break}
     case'respaldo':descargarRespaldo();break;
+    case'audRecargar':AUD=null;render();break;
     case'novedad':novForm();break;
     case'verNov':verNovedades();break;
     case'novMov':{const n=byId('novedades',id);if(n)novAMov(n);break}
