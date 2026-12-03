@@ -630,7 +630,7 @@ function renderGate(st){
   if(st==='cargando'){g.innerHTML=`<div class="gate-card">${mark}<p class="muted">Verificando su acceso…</p></div>`;return}
   if(st==='sinacceso'){g.innerHTML=`<div class="gate-card">${mark}<h1>Sin acceso</h1><p class="muted">${estado==='error'?'No se pudo conectar con el servidor. Revise su internet e inténtelo de nuevo.':'Su cuenta no tiene acceso al sistema, o el dueño lo desactivó. Hable con el dueño.'}</p><button class="btn" type="button" id="gateOut">Cerrar sesión</button></div>`;$('#gateOut').onclick=()=>logout();return}
   if(st==='setup'){if(g.querySelector('#setupForm')&&g.contains(document.activeElement))return;
-    g.innerHTML=`<div class="gate-card">${mark}<h1>Bienvenido, Jefe Supremo</h1><p class="muted">Es la primera vez que se abre el sistema. Cree la cuenta del <b>dueño</b>: será la única con todos los permisos y la que crea los accesos de los demás.</p>
+    g.innerHTML=`<div class="gate-card">${mark}<h1>Bienvenido</h1><p class="muted">Es la primera vez que se abre el sistema. Cree la cuenta del <b>dueño</b>: será la única con todos los permisos y la que crea los accesos de los demás.</p>
      <form id="setupForm" novalidate><label class="f">Correo del dueño<input type="email" id="suMail" autocomplete="username" placeholder="antonio.encalada.admin@gmail.com"></label>
      <label class="f">Contraseña (mínimo 8)<input type="password" id="suP1" autocomplete="new-password"></label><label class="f">Repita la contraseña<input type="password" id="suP2" autocomplete="new-password"></label>
      <p class="ferr" id="suErr" hidden></p><button class="btn primary">Crear cuenta del dueño</button></form>
@@ -781,7 +781,7 @@ function head(i,title,actions=''){
   if(estado==='error')ban+=`<div class="banner">No se pudo acceder a los datos guardados en esta vista.</div>`;
   const nP=novPend().length;if(nP&&can('nov_rev'))ban+=`<div class="banner info">Hay ${nP} novedad${nP>1?'es':''} reportada${nP>1?'s':''} por su equipo para revisar. <button class="btn sm" data-act="verNov">Revisar</button></div>`;
   if(ej&&isDueno())ban+=`<div class="banner">Hay registros de ejemplo para que veas cómo funciona todo. Cuando empieces con tus datos reales, bórralos. <button class="btn sm" data-act="clearEj">Borrar ejemplos</button></div>`;
-  return `<div class="top"><div><div class="eyebrow">Sección ${i} · ${esc(n.nombre||'Mi negocio')}</div><h1>${title}</h1><div class="hello">${isDueno()?`A sus órdenes, <b>Jefe Supremo</b>${n.socia?` · Socia: ${esc(n.socia)}`:''}`:`Hola, <b>${esc(quien(SES&&SES.colId))}</b> <span class="rolchip">${esc(rolLabel(sesAcceso()))}</span><button class="btn sm ghost" data-act="logout">Cerrar sesión</button>`}</div></div><div class="bar">${actions}</div></div>${ban}`;
+  return `<div class="top"><div><div class="eyebrow">Sección ${i} · ${esc(n.nombre||'Mi negocio')}</div><h1>${title}</h1><div class="hello">${isDueno()?`Hola, <b>Antonio</b>${n.socia?` · Socia: ${esc(n.socia)}`:''}`:`Hola, <b>${esc(quien(SES&&SES.colId))}</b> <span class="rolchip">${esc(rolLabel(sesAcceso()))}</span><button class="btn sm ghost" data-act="logout">Cerrar sesión</button>`}</div></div><div class="bar">${actions}</div></div>${ban}`;
 }
 const emptyState=(t,s,btn='')=>`<div class="empty"><b>${t}</b><span>${s}</span>${btn}</div>`;
 const loadingNote=()=>estado==='cargando'?`<div class="empty"><span>Cargando datos…</span></div>`:null;
