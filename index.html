@@ -1673,7 +1673,7 @@ function arqueoForm(){const s=saldos();
    submit:async v=>{const cont=Math.round(num(v.contado)*100)/100,esp=s.efectivo,dif=Math.round((cont-esp)*100)/100;
      setTimeout(()=>openView(`<header><h2>${dif===0?'Cuadra al centavo':dif<0?'Falta dinero':'Sobra dinero'}</h2><button type="button" class="x" data-close aria-label="Cerrar">×</button></header>
        <dl class="dl"><dt>Según el sistema</dt><dd class="mono">${money(esp)}</dd><dt>Contado</dt><dd class="mono">${money(cont)}</dd><dt>Diferencia</dt><dd class="mono ${dif<0?'neg':dif>0?'pos':''}">${dif>0?'+':''}${money(dif)}</dd></dl>
-       ${dif===0?'<p style="margin:0">Todo en orden, Jefe Supremo.</p>':`<p class="muted" style="margin:0;font-size:13.5px">Si ya revisó y no encuentra el error, registre la diferencia como ${dif<0?'faltante (egreso)':'sobrante (ingreso)'} para que la caja quede igual a lo contado.</p>`}
+       ${dif===0?'<p style="margin:0">Todo en orden, Antonio.</p>':`<p class="muted" style="margin:0;font-size:13.5px">Si ya revisó y no encuentra el error, registre la diferencia como ${dif<0?'faltante (egreso)':'sobrante (ingreso)'} para que la caja quede igual a lo contado.</p>`}
        <footer>${dif===0?'<button type="button" class="btn primary" data-close>Listo</button>':`<button type="button" class="btn ghost" data-close>Revisar después</button><button type="button" class="btn primary" data-act="arqAjuste" data-v="${dif}">Registrar ${dif<0?'faltante':'sobrante'}</button>`}</footer>`),0)}});
 }
 function showTr(t){const neto=num(t.monto)-num(t.comision);
