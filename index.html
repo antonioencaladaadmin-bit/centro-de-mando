@@ -163,6 +163,13 @@ label.btn{position:relative}
 .progress-inv i{display:block;height:100%;background:var(--pos);border-radius:99px}
 .sri input[type=file],.contrato input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .pfoto{display:flex;flex-direction:column;gap:6px}
+.usosgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.usoslot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column}
+.usoslot .im{aspect-ratio:4/3;display:grid;place-items:center;background:var(--surface);color:var(--muted);font-size:12.5px;text-align:center;padding:0}
+.usoslot .im img{width:100%;height:100%;object-fit:cover;display:block}
+.usoslot .pie{padding:10px;display:flex;flex-direction:column;gap:8px}
+.usoslot .pie b{font-size:13.5px}
+.usoslot .bar{gap:6px;flex-wrap:wrap}
 .pfoto.vacia{align-items:flex-start;padding:10px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:13px}
 .pfimg{border:0;padding:0;background:var(--surface-2);border-radius:9px;overflow:hidden;cursor:zoom-in;aspect-ratio:16/10;max-height:190px;width:100%;max-width:100%}
 .pfimg img{width:100%;height:100%;object-fit:contain;display:block}
@@ -564,7 +571,7 @@ const sbAS={
     const ext=t==='application/pdf'?'pdf':t.split('/')[1].replace('jpeg','jpg');const carpeta=['col','doc','ven','inv'].includes(o.carpeta)?o.carpeta:'doc';const path=carpeta+'/'+uid()+'.'+ext;
     const {error}=await sb.storage.from('archivos').upload(path,blob,{contentType:t,upsert:false});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
   delete:async id=>{const {error}=await sb.storage.from('archivos').remove([id]);if(error)throw error},
-  uploadPub:async(blob,o={})=>{const t=o.type||blob.type||'image/jpeg';if(!/^image\/(jpeg|png|webp)$/.test(t))throw{code:'unsupported_type'};if(blob.size>10*1048576)throw{code:'too_large'};const ext=(t.split('/')[1]||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg';const path='p/'+uid()+'.'+ext;
+  uploadPub:async(blob,o={})=>{const t=o.type||blob.type||'image/jpeg';if(!/^image\/(jpeg|png|webp)$/.test(t))throw{code:'unsupported_type'};if(blob.size>10*1048576)throw{code:'too_large'};const ext=(t.split('/')[1]||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg';const path=(o.pre==='web'?'web/':'p/')+uid()+'.'+ext;
     const {error}=await sb.storage.from('fotos').upload(path,blob,{contentType:t,upsert:false,cacheControl:'31536000'});if(error)throw{code:/size|large/i.test(error.message||'')?'too_large':'upload'};return{id:path,sizeBytes:blob.size}},
   deletePub:async id=>{const {error}=await sb.storage.from('fotos').remove([id]);if(error)throw error}};
 const BURL={},BPEND=new Set();let bT=0;
@@ -820,6 +827,7 @@ function vWeb(){
   <div class="panel"><h2>Productos en la web</h2><p class="sub">Marque qué productos se ven en la página. La web muestra nombre, fotos, precio, descripción y si está <b>Disponible</b> o <b>Agotado</b>. <b>Nunca</b> la cantidad ni el costo.</p>
    ${!ps.length?'<p class="muted" style="margin:0">Aún no hay productos en el inventario.</p>':`<div class="tbl"><table class="wtable"><thead><tr><th></th><th>Producto</th><th>Precio</th><th>Estado en la web</th><th>En la web</th></tr></thead><tbody>${ps.map(p=>{const u=fotoUrl(p);return `<tr><td>${u?`<img src="${esc(u)}" alt="">`:'<span class="muted" style="font-size:11px">Sin foto</span>'}</td><td><b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.categoria||'Sin categoría')}${p.descripcionWeb?'':' · sin descripción'}</small></td><td class="mono">${money(p.precio)}</td><td>${num(p.cantidad)>0?'<span class="tag sri-ok">Disponible</span>':'<span class="tag penalizacion">Agotado</span>'}</td><td><label class="chk"><input type="checkbox" data-webtoggle="${p.id}" ${p.web?'checked':''}> ${p.web?'Sí':'No'}</label></td></tr>`}).join('')}</tbody></table></div>`}
    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Las fotos y la descripción se ponen en Inventario → Editar producto.</p></div>
+  ${usosPanel(n)}
   <form class="panel" id="webForm"><h2>Datos de contacto en la web</h2><p class="sub">Esto es lo único de su negocio que ve el público.</p><div class="fgrid">${WEB_FIELDS.map(f=>fieldHtml({...f,id:'w_'+f.k},f.k==='ubicacionWeb'?(n[f.k]||'Conocoto, Quito, Ecuador'):n[f.k])).join('')}</div><div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn primary">Guardar datos de la web</button></div></form>`}
 
 /* ---------- Render ---------- */
@@ -867,7 +875,20 @@ function contratoBlock(e){const l=CONTRATO_L[e.tipo||'empleado']||'Contrato',c=e
   const pick=AS?`<label class="btn sm" for="cf_${e.id}">${c?'Reemplazar':'＋ Adjuntar '+l.toLowerCase()+' (PDF)'}<input class="fhid" type="file" id="cf_${e.id}" data-contrato="${e.id}" accept="application/pdf,.pdf"></label>`:'';
   if(!c)return pick?`<div class="contrato vacio">${pick}</div>`:'';
   return `<div class="contrato"><span class="ic">PDF</span><div class="cb"><b>${l}</b><small>${esc(c.nombre||'')}${c.bytes?' · '+kb(c.bytes):''}</small></div><button type="button" class="btn sm" data-act="preview" data-u="${esc(blobUrl(c.id))}" data-n="${esc(c.nombre||'Contrato')}" data-t="${esc('application/pdf')}">Ver</button>${pick}</div>`}
-let fotoBusy='';
+let fotoBusy='',usoBusy=-1;
+const USOS_WEB=['Partidas en equipo','Práctica de tiro','Colección'];
+function usosPanel(n){const im=Array.isArray(n.imgUsos)?n.imgUsos:[];
+  return `<div class="panel"><h2>Imágenes de la sección "Usos"</h2><p class="sub">Una foto por cada uso. Se ven en la web con forma horizontal (4:3): mejor fotos apaisadas, de buena luz. JPG, PNG o WEBP, máximo 10 MB.</p>
+   <div class="usosgrid">${USOS_WEB.map((t,i)=>{const id=im[i];return `<div class="usoslot"><div class="im">${usoBusy===i?'Subiendo…':id?`<img src="${esc(pubUrl(id))}" alt="${esc(t)}">`:'Sin imagen<br>(se muestra un dibujo)'}</div>
+    <div class="pie"><b>${i+1}. ${esc(t)}</b><div class="bar"><label class="btn sm" for="uso_${i}">${id?'Cambiar':'＋ Subir imagen'}<input class="fhid" type="file" id="uso_${i}" data-uso="${i}" accept="image/jpeg,image/png,image/webp"></label>${id?`<button class="btn sm ghost" type="button" data-act="usoQuitar" data-v="${i}">Quitar</button>`:''}</div></div></div>`}).join('')}</div></div>`}
+async function guardarImgUso(i,file){if(!SBM||!can('web_gest'))return;const type=docType(file);
+  if(!/^image\/(jpeg|png|webp)$/.test(type)){toast('Elija una foto JPG, PNG o WEBP');return}
+  usoBusy=i;render();let up;try{up=await sbAS.uploadPub(file,{type,pre:'web'})}catch(err){usoBusy=-1;render();toast(docErrMsg(err));return}
+  const n={...(S.negocio||{})},arr=[0,1,2].map(k=>(Array.isArray(n.imgUsos)?n.imgUsos[k]:null)||null),viejo=arr[i];arr[i]=up.id;n.imgUsos=arr;
+  try{await putNegocio(n);S.negocio=n;if(viejo)try{await sbAS.deletePub(viejo)}catch(_){};toast('Imagen guardada. La web la muestra en menos de un minuto.')}catch(_){try{await sbAS.deletePub(up.id)}catch(_){}}
+  usoBusy=-1;render()}
+async function quitarImgUso(i){if(!SBM||!can('web_gest'))return;const n={...(S.negocio||{})},arr=[0,1,2].map(k=>(Array.isArray(n.imgUsos)?n.imgUsos[k]:null)||null),viejo=arr[i];if(!viejo)return;arr[i]=null;n.imgUsos=arr;
+  try{await putNegocio(n);S.negocio=n;try{await sbAS.deletePub(viejo)}catch(_){};toast('Imagen quitada')}catch(_){}render()}
 const MAX_FOTOS=4;
 const fotosDe=p=>p?(Array.isArray(p.fotos)&&p.fotos.length?p.fotos:p.foto&&p.foto.id?[p.foto]:[]):[];
 const pubUrl=id=>SBM?CDM_SB.url+'/storage/v1/object/public/fotos/'+String(id).split('/').map(encodeURIComponent).join('/'):'';
@@ -1952,7 +1973,7 @@ const ACT_PERM={addEmp:'col_gest',editEmp:'col_gest',bono:'col_gest',penal:'col_
  clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
  detMov:'hist_ver',editMov:'mov_edit',delMov:'mov_edit',cobro:'mov_edit',
  cajaSel:'caja_ver',cajaMas:'caja_ver',verTr:'caja_ver',cajaCfg:'caja_gest',traspaso:'caja_gest',acreditar:'caja_gest',arqueo:'caja_gest',arqAjuste:'caja_gest',delTr:'caja_gest',
- per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
+ per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',usoQuitar:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
 const ACT_FREE=new Set(['logout','addItem','delItem','resetMov','cancelEdit','preview','prevBack','itClase']);
 function puede(act,id,v){const r=perm();if(!r)return false;if(r==='dueno')return true;
   if(act.startsWith('acc')||act==='clearEj')return false;
@@ -1982,6 +2003,7 @@ document.addEventListener('click',async e=>{
     case'resBorrar':{const r=RESENAS.find(x=>x.id===id);openConfirm('Borrar reseña',`Se borrará para siempre la reseña de ${r?r.nombre:'este cliente'}.`,'Borrar',async()=>{const {error}=await sb.from('resenas').delete().eq('id',id);if(error)toast(errMsg(error));else{toast('Reseña borrada');sbResenas()}});break}
     case'respaldo':descargarRespaldo();break;
     case'audRecargar':AUD=null;render();break;
+    case'usoQuitar':if(can('web_gest'))quitarImgUso(+v);break;
     case'novedad':novForm();break;
     case'verNov':verNovedades();break;
     case'novMov':{const n=byId('novedades',id);if(n)novAMov(n);break}
@@ -2088,6 +2110,7 @@ $('#view').addEventListener('change',async e=>{
   if((el.dataset.etapa&&!can('inv_recep'))||(el.dataset.foto&&!can('inv_edit'))||(el.dataset.contrato&&!can('col_gest'))||(el.dataset.f&&!can('inv_edit'))){toast('Su usuario no tiene permiso para hacer esto');render();return}
   if(el.dataset.etapa){const m=byId('movimientos',el.dataset.etapa);if(!m)return;await put('movimientos',m.id,{...m,etapa:el.value,historialEtapas:[...(m.historialEtapas||[]),{etapa:el.value,fecha:today()}]}).catch(()=>{});toast('Etapa: '+etapaL(el.value));return}
   if(el.dataset.foto&&el.files&&el.files.length){subirFoto(el.dataset.foto,el.files);return}
+  if(el.dataset.uso!==undefined&&el.files&&el.files[0]){if(!can('web_gest')){toast('Su usuario no tiene permiso para hacer esto');return}guardarImgUso(+el.dataset.uso,el.files[0]);return}
   if(el.dataset.webtoggle){if(!can('web_gest')&&!can('inv_edit')){render();return}const p=byId('productos',el.dataset.webtoggle);if(p){try{await put('productos',p.id,{...p,web:el.checked});toast(el.checked?`${p.nombre} ahora se ve en la web`:`${p.nombre} ya no se ve en la web`)}catch(_){render()}}return}
   if(el.dataset.contrato&&el.files&&el.files[0]){subirContrato(el.dataset.contrato,el.files[0]);return}
   if(el.dataset.f&&el.dataset.id){const p=byId('productos',el.dataset.id);if(!p)return;const val=Math.max(0,num(el.value));if(num(p[el.dataset.f])===val)return;await put('productos',p.id,{...p,[el.dataset.f]:val}).catch(()=>{});toast('Guardado')}
@@ -2147,7 +2170,6 @@ async function init(){
 }
 init();
 </script>
-
 <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

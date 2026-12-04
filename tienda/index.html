@@ -127,31 +127,28 @@ section.blk{position:relative;padding-block:80px}
 @media (max-width:860px){.que{grid-template-columns:1fr}.que .item:nth-child(2){margin-top:0}}
 
 /* ===== Usos ===== */
-.usos{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:18px}
-.uso{position:relative;overflow:hidden;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:10px;min-height:220px;transition:transform .3s,box-shadow .3s}
-.uso:hover{transform:translateY(-5px);box-shadow:var(--sombra)}
-.uso h3{font-size:30px;line-height:1.05}
-.uso p{margin:0;font-size:15px;max-width:46ch}
-.uso .chips-uso{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
-.uso .chips-uso span{font:700 12px var(--f);padding:6px 10px;border-radius:999px}
-.uso .big-ic{position:absolute;right:-26px;bottom:-26px;width:190px;height:190px;opacity:.13;transition:transform .6s}
-.uso:hover .big-ic{transform:rotate(-12deg) scale(1.08)}
-.uso .mini-ic{width:54px;height:54px;display:grid;place-items:center;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
-.uso .mini-ic svg{width:26px;height:26px}
-.uso.a{grid-row:span 2;background:linear-gradient(160deg,#2C3122,#1B1E14);color:#E6DFC6;border-radius:24px 24px 24px 90px}
-.uso.a::before{content:"";position:absolute;inset:0;background:var(--topo);background-size:420px;opacity:.12;pointer-events:none}
-.uso.a h3{color:var(--arena);font-size:clamp(32px,4vw,44px)}
-.uso.a .mini-ic{background:var(--naranja);color:#1B1E14}
-.uso.a .chips-uso span{background:rgba(216,201,155,.12);color:var(--arena)}
-.uso.a .big-ic{color:var(--arena);width:260px;height:260px}
-.uso.b{background:var(--oliva);color:#EDE6CC}
-.uso.b::after{content:"";position:absolute;inset:0;background:var(--rayas);pointer-events:none}
-.uso.b h3{color:#fff}.uso.b .mini-ic{background:var(--arena);color:var(--oliva)}
-.uso.b .chips-uso span{background:rgba(0,0,0,.18);color:#fff}.uso.b .big-ic{color:#fff}
-.uso.c{background:var(--papel);color:var(--tinta);border:2px solid var(--linea);border-radius:24px 90px 24px 24px}
-.uso.c h3{color:var(--oscuro)}.uso.c p{color:var(--suave)}.uso.c .mini-ic{background:var(--oscuro);color:var(--arena)}
-.uso.c .chips-uso span{background:var(--crema);color:var(--oliva)}.uso.c .big-ic{color:var(--oliva)}
-.uso>*{position:relative;z-index:1}.uso .big-ic{position:absolute;z-index:0}
+.usos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.uso{position:relative;display:flex;flex-direction:column;background:var(--papel);border-radius:22px;overflow:hidden;box-shadow:0 2px 0 var(--linea);transition:transform .3s,box-shadow .3s}
+.uso:hover{transform:translateY(-6px);box-shadow:var(--sombra)}
+.uso:nth-child(2){margin-top:34px}
+.uso .foto{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--oscuro)}
+.uso .foto img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.uso:hover .foto img{transform:scale(1.06)}
+.uso .foto::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(27,30,20,.55));pointer-events:none}
+.uso .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--arena);background:linear-gradient(150deg,#3A4220,#1B1E14)}
+.uso .ph::before{content:"";position:absolute;inset:0;background:var(--topo);background-size:360px;opacity:.16}
+.uso .ph svg{position:relative;width:38%;height:auto;opacity:.5}
+.uso.b .ph{background:linear-gradient(150deg,#5E6830,#2C3122)}
+.uso.c .ph{background:linear-gradient(150deg,#8A5A2B,#2C2418)}
+.uso .etq{position:absolute;left:14px;top:14px;z-index:2;display:flex;align-items:center;gap:7px;background:var(--naranja);color:#1B1E14;font:800 11px var(--f);letter-spacing:.1em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
+.uso .tx{position:relative;padding:18px 20px 22px;margin-top:-26px;z-index:2}
+.uso .tx .hx{width:50px;height:50px;display:grid;place-items:center;background:var(--oliva);color:var(--arena);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);margin-bottom:10px;box-shadow:0 0 0 4px var(--papel)}
+.uso.b .tx .hx{background:var(--naranja);color:#1B1E14}.uso.c .tx .hx{background:var(--oscuro)}
+.uso .tx .hx svg{width:24px;height:24px}
+.uso h3{font-size:25px;line-height:1.05;color:var(--oscuro);margin-bottom:6px}
+.uso p{margin:0;font-size:14.5px;color:var(--suave)}
+@media (max-width:860px){.usos{grid-template-columns:1fr 1fr}.uso:nth-child(2){margin-top:0}.uso:nth-child(3){grid-column:1/-1}.uso:nth-child(3) .foto{aspect-ratio:16/7}}
+@media (max-width:560px){.usos{grid-template-columns:1fr}.uso:nth-child(3) .foto{aspect-ratio:4/3}}
 .legal{position:relative;overflow:hidden;margin-top:22px;border-radius:24px;background:linear-gradient(120deg,#E07B24,#F29B4B);color:#1B1E14;padding:26px 28px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
 .legal::before{content:"";position:absolute;inset:0;background:var(--hexes);opacity:.14;filter:invert(1);pointer-events:none}
 .legal>*{position:relative}
@@ -415,29 +412,14 @@ footer img{height:30px;opacity:.8}
 
 <section class="blk" id="usos" style="padding-top:20px">
   <div class="wrap">
-    <div class="blk-h rv"><div><div class="eyebrow">Más que un juego</div><h2>Una réplica, muchos usos</h2><p>El airsoft es la puerta de entrada, pero nuestras réplicas también sirven para entrenar y para coleccionar.</p></div></div>
+    <div class="blk-h rv"><div><div class="eyebrow">Más que un juego</div><h2>Una réplica, muchos usos</h2><p>Para jugar, entrenar o coleccionar.</p></div></div>
     <div class="usos">
-      <article class="uso a rv">
-        <div class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M13 20a4 4 0 0 1 8.5-1.5"/></svg></div>
-        <h3>Deporte y partidas en equipo</h3>
-        <p>Misiones, estrategia y adrenalina con amigos en campos de juego. Un deporte que se juega con protección y reglas de juego limpio.</p>
-        <div class="chips-uso"><span>Partidas de fin de semana</span><span>Torneos</span><span>Clubes</span></div>
-        <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
-      </article>
-      <article class="uso b rv d1">
-        <div class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></div>
-        <h3>Práctica y entrenamiento de tiro</h3>
-        <p>Mejore puntería, manejo y reacción sin munición real. Útil para clubes de tiro, entrenamiento táctico y equipos de seguridad.</p>
-        <div class="chips-uso"><span>Precisión</span><span>Manejo seguro</span><span>Simulación táctica</span></div>
-        <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-      </article>
-      <article class="uso c rv d2">
-        <div class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div>
-        <h3>Colección y exhibición</h3>
-        <p>Réplicas fieles a modelos reconocidos, en metal y con gran nivel de detalle. Ideales para exhibir o completar su colección.</p>
-        <div class="chips-uso"><span>Modelos icónicos</span><span>Detalle realista</span><span>Exhibición</span></div>
-        <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
-      </article>
+      <article class="uso a rv"><div class="foto" data-uso="0"><span class="etq">Deporte</span><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M13 20a4 4 0 0 1 8.5-1.5"/></svg></div></div>
+        <div class="tx"><div class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M13 20a4 4 0 0 1 8.5-1.5"/></svg></div><h3>Partidas en equipo</h3><p>Misiones y estrategia con amigos, en campos de juego.</p></div></article>
+      <article class="uso b rv d1"><div class="foto" data-uso="1"><span class="etq">Entrenamiento</span><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div></div>
+        <div class="tx"><div class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></div><h3>Práctica de tiro</h3><p>Puntería y manejo seguro, sin munición real.</p></div></article>
+      <article class="uso c rv d2"><div class="foto" data-uso="2"><span class="etq">Colección</span><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div></div>
+        <div class="tx"><div class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div><h3>Colección</h3><p>Réplicas fieles y detalladas, para exhibir.</p></div></article>
     </div>
     <div class="legal rv">
       <div class="escudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
@@ -592,6 +574,10 @@ function pintarInfo(){
   $('#cHor').textContent=(INFO.horario||'Lunes a sábado').replace(/\s*·\s*/g,'\n');$('#cMail').textContent=INFO.correo||'—';
   const red=(id,url)=>{const a=$('#'+id),t=$('#'+id+'Txt');if(okUrl(url)){a.href=url;let h='';try{h=new URL(url).pathname.split('/').filter(Boolean)[0]||''}catch(_){}t.textContent=h?(h.startsWith('@')?h:'@'+h):'Ver perfil';}else{a.removeAttribute('href');t.textContent='Próximamente'}};
   red('cIg',INFO.instagram);red('cTt',INFO.tiktok);
+  const imgs=Array.isArray(INFO.imgUsos)?INFO.imgUsos:[];
+  document.querySelectorAll('[data-uso]').forEach(f=>{const id=imgs[+f.dataset.uso];const ya=f.querySelector('img');
+    if(id&&/^web\/[A-Za-z0-9._-]+$/.test(id)){const src=foto(id);if(!ya||ya.getAttribute('src')!==src){if(ya)ya.remove();const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';f.insertBefore(im,f.firstChild);f.querySelector('.ph').hidden=true}}
+    else{if(ya)ya.remove();f.querySelector('.ph').hidden=false}});
   if(okUrl(INFO.google)){const g=$('#gLink');g.href=INFO.google;g.hidden=false}
   pintarWa()}
 
