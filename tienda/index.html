@@ -152,7 +152,7 @@ section.blk{position:relative;padding-block:80px}
 .uso.c h3{color:var(--oscuro)}.uso.c p{color:var(--suave)}.uso.c .mini-ic{background:var(--oscuro);color:var(--arena)}
 .uso.c .chips-uso span{background:var(--crema);color:var(--oliva)}.uso.c .big-ic{color:var(--oliva)}
 .uso>*{position:relative;z-index:1}.uso .big-ic{position:absolute;z-index:0}
-.legal{position:relative;overflow:hidden;margin-top:22px;border-radius:24px;background:linear-gradient(120deg,#E07B24,#F29B4B);color:#1B1E14;padding:26px 28px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.legal{position:relative;overflow:hidden;margin-top:22px;border-radius:24px;background:linear-gradient(120deg,#E07B24,#F29B4B);color:#1B1E14;padding:26px 28px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
 .legal::before{content:"";position:absolute;inset:0;background:var(--hexes);opacity:.14;filter:invert(1);pointer-events:none}
 .legal>*{position:relative}
 .legal .escudo{width:84px;height:84px;display:grid;place-items:center;background:#1B1E14;color:var(--arena);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
@@ -268,7 +268,8 @@ dialog#ficha::backdrop{background:rgba(20,22,15,.7);backdrop-filter:blur(3px)}
 .pq-lado{position:sticky;top:100px;background:linear-gradient(160deg,#30352A,#262A1D);border-radius:24px 24px 24px 80px;padding:30px;overflow:hidden}
 .pq-lado svg.ilus{width:100%;max-width:300px;margin:0 auto 18px;display:block}
 .pq-lado h3{font-size:30px;color:var(--arena);margin-bottom:8px}
-.pq-lado p{margin:0 0 18px;color:#BDB59A}
+.pq-lado p{margin:0;color:#BDB59A}
+.ir-contacto{color:var(--naranja2);font-weight:700;text-decoration:none;border-bottom:2px solid currentColor}
 .faq{display:flex;flex-direction:column;gap:12px}
 .faq details{background:var(--oscuro2);border:1px solid #343A28;border-radius:14px;transition:background .2s,border-color .2s}
 .faq details[open]{background:#2C3122;border-color:var(--musgo)}
@@ -335,6 +336,10 @@ form.dejar textarea{min-height:100px;resize:vertical}
 .cbox .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--oliva);color:var(--arena)}
 .cbox .ic svg{width:24px;height:24px}
 .cbox .ic.wa{background:var(--wa);color:#fff}
+.cbox .ic.ig{background:linear-gradient(45deg,#F2A33A,#E1306C 55%,#8A3AB9);color:#fff}
+.cbox .ic.tt{background:#000;color:#fff;box-shadow:inset -3px 0 0 #25F4EE,inset 3px 0 0 #FE2C55}
+a.cbox{text-decoration:none;color:inherit}
+a.cbox:not([href]){cursor:default}
 .cbox span{display:block;font:700 12px var(--f);letter-spacing:.1em;text-transform:uppercase;color:#9E9779}
 .cbox b{color:#fff;font-size:16px;overflow-wrap:anywhere}
 #cHor{white-space:pre-line}
@@ -439,7 +444,6 @@ footer img{height:30px;opacity:.8}
       <div><h3>No necesita permiso de armas</h3>
         <p>En Ecuador, las réplicas de airsoft <b>no requieren permiso de tenencia ni de porte de armas</b>: el reglamento vigente establece que no están sujetas al control del Comando Conjunto de las Fuerzas Armadas, porque son instrumentos de uso lúdico y recreativo. Compra con tranquilidad y con factura.</p>
         <small>Base legal: Reglamento que regula, controla y registra explosivos, municiones y tipos de armas, art. 41 (Registro Oficial, Suplemento N.º 76, 8 de julio de 2025). Recomendación: transpórtela siempre en su estuche y no la exhiba en espacios públicos.</small></div>
-      <a class="btn" data-wa="Hola, tengo una consulta sobre los requisitos para comprar una réplica." href="#contacto">Consultar</a>
     </div>
   </div>
 </section>
@@ -486,13 +490,11 @@ footer img{height:30px;opacity:.8}
           <circle cx="250" cy="56" r="7" fill="#E07B24"/><circle cx="268" cy="70" r="4" fill="#E07B24" opacity=".6"/>
         </svg>
         <h3>¿Tiene otra duda?</h3>
-        <p>Escríbanos: le respondemos y le asesoramos para elegir bien.</p>
-        <a class="btn wa" data-wa="Hola, tengo una pregunta:" href="#contacto">Preguntar por WhatsApp</a>
+        <p>Con gusto le respondemos y le asesoramos para elegir bien. Encuentre todos nuestros medios de contacto <a class="ir-contacto" href="#contacto">al final de la página&nbsp;↓</a></p>
       </aside>
       <div class="faq">
         <details class="rv"><summary>¿Qué es el airsoft?</summary><p>Es un deporte de simulación en el que dos o más equipos cumplen misiones en un campo de juego. Se usan réplicas que disparan bolitas plásticas de 6 mm (BBs) y siempre con protección para los ojos.</p></details>
         <details class="rv"><summary>¿Las réplicas son armas de fuego?</summary><p>No. Las réplicas de airsoft no usan pólvora ni munición real: disparan bolitas plásticas de 6 mm impulsadas por aire, gas o un motor eléctrico. Igual deben usarse con responsabilidad, en lugares adecuados y con protección.</p></details>
-        <details class="rv"><summary>¿Necesito permiso de armas para comprar?</summary><p>No. Según el reglamento vigente (art. 41, Registro Oficial Suplemento N.º 76 del 8 de julio de 2025), las réplicas de airsoft no están sujetas al control del Comando Conjunto de las Fuerzas Armadas, por ser de uso lúdico y recreativo. No necesita permiso de tenencia ni de porte.</p></details>
         <details class="rv"><summary>¿Qué necesito para comprar?</summary><p>Vendemos solo a mayores de edad, presentando su cédula. Para su factura le pediremos sus datos (cédula o RUC y correo). Si tiene dudas sobre el uso o el transporte de su réplica, le orientamos por WhatsApp.</p></details>
         <details class="rv"><summary>¿Hacen envíos a mi ciudad?</summary><p>Sí, enviamos a todo Ecuador por Servientrega. En Quito también podemos entregar en persona, según disponibilidad. Le confirmamos el costo y el tiempo de entrega antes de que pague.</p></details>
         <details class="rv"><summary>¿Los precios incluyen IVA?</summary><p>Sí, todos los precios de la página incluyen IVA. Cada compra lleva su factura electrónica.</p></details>
@@ -536,10 +538,12 @@ footer img{height:30px;opacity:.8}
         <div class="rot"><span>Estamos en</span><b id="cUbic">Conocoto, Quito, Ecuador</b><small style="color:#9E9779">Ventas en línea y entregas coordinadas.</small></div>
       </div>
       <div class="cbox-lista">
-        <div class="cbox rv"><div class="ic wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></div><div style="min-width:0"><span>WhatsApp</span><b id="cWa">Próximamente</b></div><a class="btn wa sm" data-wa="Hola, quisiera información sobre sus productos." href="#contacto">Escribir</a></div>
-        <div class="cbox rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div><div style="min-width:0"><span>Horario</span><b id="cHor">Lunes a sábado</b></div></div>
-        <div class="cbox rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div style="min-width:0"><span>Correo</span><b id="cMail">—</b></div></div>
-        <div class="redes" id="redes"></div>
+        <div class="cbox rv"><div class="ic wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></div><div style="min-width:0"><span>WhatsApp</span><b id="cWa">+593 98 893 7243</b></div><a class="btn wa sm" data-wa="Hola, quisiera información sobre sus productos." href="#contacto">Escribir</a></div>
+        <div class="cbox rv d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div><div style="min-width:0"><span>Horario</span><b id="cHor">Lunes a viernes: 9:00 a 19:00
+Sábados: 10:00 a 16:00</b></div></div>
+        <div class="cbox rv d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div style="min-width:0"><span>Correo</span><b id="cMail">ventas.airsoft.ec@gmail.com</b></div></div>
+        <a class="cbox red rv" id="cIg" target="_blank" rel="noopener"><div class="ic ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></div><div style="min-width:0"><span>Instagram</span><b id="cIgTxt">Próximamente</b></div></a>
+        <a class="cbox red rv d1" id="cTt" target="_blank" rel="noopener"><div class="ic tt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg></div><div style="min-width:0"><span>TikTok</span><b id="cTtTxt">Próximamente</b></div></a>
       </div>
     </div>
   </div>
@@ -586,8 +590,8 @@ function pintarInfo(){
   $('#cUbic').textContent=INFO.ubicacion||'Conocoto, Quito, Ecuador';
   $('#cWa').textContent=waNum()?'+'+waNum().replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/,'$1 $2 $3 $4'):'Próximamente';
   $('#cHor').textContent=(INFO.horario||'Lunes a sábado').replace(/\s*·\s*/g,'\n');$('#cMail').textContent=INFO.correo||'—';
-  const redes=[['Instagram',INFO.instagram],['Facebook',INFO.facebook],['TikTok',INFO.tiktok]].filter(([,u])=>okUrl(u));
-  $('#redes').innerHTML=redes.map(([n,u])=>`<a class="btn ln sm" style="color:var(--arena)" href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('');
+  const red=(id,url)=>{const a=$('#'+id),t=$('#'+id+'Txt');if(okUrl(url)){a.href=url;let h='';try{h=new URL(url).pathname.split('/').filter(Boolean)[0]||''}catch(_){}t.textContent=h?(h.startsWith('@')?h:'@'+h):'Ver perfil';}else{a.removeAttribute('href');t.textContent='Próximamente'}};
+  red('cIg',INFO.instagram);red('cTt',INFO.tiktok);
   if(okUrl(INFO.google)){const g=$('#gLink');g.href=INFO.google;g.hidden=false}
   pintarWa()}
 
