@@ -828,6 +828,7 @@ function vWeb(){
    ${!ps.length?'<p class="muted" style="margin:0">Aún no hay productos en el inventario.</p>':`<div class="tbl"><table class="wtable"><thead><tr><th></th><th>Producto</th><th>Precio</th><th>Estado en la web</th><th>En la web</th></tr></thead><tbody>${ps.map(p=>{const u=fotoUrl(p);return `<tr><td>${u?`<img src="${esc(u)}" alt="">`:'<span class="muted" style="font-size:11px">Sin foto</span>'}</td><td><b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.categoria||'Sin categoría')}${p.descripcionWeb?'':' · sin descripción'}</small></td><td class="mono">${money(p.precio)}</td><td>${num(p.cantidad)>0?'<span class="tag sri-ok">Disponible</span>':'<span class="tag penalizacion">Agotado</span>'}</td><td><label class="chk"><input type="checkbox" data-webtoggle="${p.id}" ${p.web?'checked':''}> ${p.web?'Sí':'No'}</label></td></tr>`}).join('')}</tbody></table></div>`}
    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Las fotos y la descripción se ponen en Inventario → Editar producto.</p></div>
   ${usosPanel(n)}
+  ${SBM?encuestaPanel():''}
   <form class="panel" id="webForm"><h2>Datos de contacto en la web</h2><p class="sub">Esto es lo único de su negocio que ve el público.</p><div class="fgrid">${WEB_FIELDS.map(f=>fieldHtml({...f,id:'w_'+f.k},f.k==='ubicacionWeb'?(n[f.k]||'Conocoto, Quito, Ecuador'):n[f.k])).join('')}</div><div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn primary">Guardar datos de la web</button></div></form>`}
 
 /* ---------- Render ---------- */
@@ -1193,6 +1194,23 @@ function archNegocio(){
     <dt>Primer registro</dt><dd class="mono">${fDate(S.movimientos.map(m=>m.fecha).sort()[0])}</dd>
   </dl>${isDueno()?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><h3 style="margin:0 0 4px;font-size:15px">Respaldo de datos</h3><p class="sub" style="margin:0 0 10px">Descarga una copia de todos los registros (archivo .json). Guárdela en su PC o en Drive una vez por semana.</p><button class="btn" type="button" data-act="respaldo">Descargar respaldo</button></div>`:''}</div></div>${docsPanel()}`;
 }
+/* ---------- Encuesta de mercado (respuestas desde la web) ---------- */
+const ENC_URL='https://antonioencaladaadmin-bit.github.io/airsoft-ec/encuesta.html';
+const ENC_COLS=[['P2','Edad'],['P3','Ciudad'],['P4','Género'],['P5','Conocía el airsoft'],['P6','Grupo (respuesta)'],['U1','Servicio'],['U2','Para qué una réplica'],['U3','Mismo modelo que su dotación'],['U4','Su unidad usa réplicas'],['U5','Compra en grupo'],['U6','Dónde compra equipo táctico'],['C1','Actividades practicadas'],['C2','Sabía que no requiere permiso'],['C3','Qué le atrae'],['C4','Probabilidad de probar (1-5)'],['C5','Qué le impide empezar'],['C6','Kit de inicio'],['C7','Probar antes de comprar'],['C8','Dónde se informaría'],['T1','Probabilidad de compra (1-5)'],['T2','Qué compraría primero'],['T3','Presupuesto'],['T4','Forma de pago'],['T5','Entrega'],['T6','Factores de confianza'],['T7','Canal de información'],['T8','Comentario']];
+let ENC=null,ENC_CARGA=false;
+async function cargarEncuesta(){if(!sb||ENC_CARGA)return;ENC_CARGA=true;const {data,error}=await sb.from('encuesta_respuestas').select('id,creado,grupo,respuestas').order('creado',{ascending:true}).limit(5000);ENC_CARGA=false;ENC=error||!Array.isArray(data)?{error:true,rows:[]}:{rows:data};render()}
+function encuestaPanel(){if(ENC===null){cargarEncuesta();return '<div class="panel"><h2>Encuesta de mercado</h2><p class="muted" style="margin:0">Cargando respuestas…</p></div>'}
+  const rows=ENC.rows,u=rows.filter(r=>r.grupo==='uniformado').length,c=rows.length-u;
+  return `<div class="panel"><h2>Encuesta de mercado</h2><p class="sub">Las respuestas llegan solas desde la encuesta de la web. Son anónimas. Comparta este enlace por WhatsApp y redes:</p>
+   <div class="bar" style="margin:0 0 12px"><input type="text" readonly value="${esc(ENC_URL)}" aria-label="Enlace de la encuesta" style="flex:1;min-width:0"><button class="btn sm" type="button" data-act="copiarEnc">Copiar enlace</button><a class="btn sm" href="${esc(ENC_URL)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a></div>
+   ${ENC.error?'<p class="ferr">No se pudieron cargar las respuestas.</p>':`<div class="kpis" style="display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px"><div><b class="mono" style="font-size:24px">${rows.length}</b><br><span class="muted">respuestas</span></div><div><b class="mono" style="font-size:24px">${u}</b><br><span class="muted">uniformados</span></div><div><b class="mono" style="font-size:24px">${c}</b><br><span class="muted">civiles</span></div></div>`}
+   <div class="bar"><button class="btn sm primary" type="button" data-act="encExcel" ${rows.length?'':'disabled'}>Descargar respuestas (Excel)</button><button class="btn sm ghost" type="button" data-act="encRecargar">Actualizar</button></div></div>`}
+function descargarEncuesta(){const rows=(ENC&&ENC.rows)||[];if(!rows.length)return;
+  const celda=v=>{let t=Array.isArray(v)?v.join(' | '):(v===undefined||v===null?'':String(v));if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  const head=['Fecha','Grupo',...ENC_COLS.map(([k,l])=>k+' '+l)];
+  const lines=[head.map(celda).join(';'),...rows.map(r=>{const a=r.respuestas||{};return [new Date(r.creado).toLocaleString('es-EC'),r.grupo,...ENC_COLS.map(([k])=>a[k])].map(celda).join(';')})];
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`encuesta-airsoft-${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Respuestas descargadas')}
 function descargarRespaldo(){
   const data={sistema:'Centro de Mando',fecha:new Date().toISOString(),negocio:S.negocio,caja:S.caja};
   COLS.filter(c=>c!=='accesos').forEach(c=>data[c]=S[c]);
@@ -2012,7 +2030,7 @@ const ACT_PERM={addEmp:'col_gest',editEmp:'col_gest',bono:'col_gest',penal:'col_
  clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',adjQuitar:'arch_edit',adjQuitarNo:'arch_edit',adjQuitarSi:'arch_edit',copiarGuia:'hist_ver',copiarSerie:'hist_ver',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
  detMov:'hist_ver',editMov:'mov_edit',delMov:'mov_edit',cobro:'mov_edit',
  cajaSel:'caja_ver',cajaMas:'caja_ver',verTr:'caja_ver',cajaCfg:'caja_gest',traspaso:'caja_gest',acreditar:'caja_gest',arqueo:'caja_gest',arqAjuste:'caja_gest',delTr:'caja_gest',
- per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',usoQuitar:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
+ per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',usoQuitar:'web_gest',encRecargar:'web_gest',encExcel:'web_gest',copiarEnc:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
 const ACT_FREE=new Set(['logout','addItem','delItem','resetMov','cancelEdit','preview','prevBack','itClase']);
 function puede(act,id,v){const r=perm();if(!r)return false;if(r==='dueno')return true;
   if(act.startsWith('acc')||act==='clearEj')return false;
@@ -2042,6 +2060,9 @@ document.addEventListener('click',async e=>{
     case'resBorrar':{const r=RESENAS.find(x=>x.id===id);openConfirm('Borrar reseña',`Se borrará para siempre la reseña de ${r?r.nombre:'este cliente'}.`,'Borrar',async()=>{const {error}=await sb.from('resenas').delete().eq('id',id);if(error)toast(errMsg(error));else{toast('Reseña borrada');sbResenas()}});break}
     case'respaldo':descargarRespaldo();break;
     case'audRecargar':AUD=null;render();break;
+    case'encRecargar':ENC=null;render();break;
+    case'encExcel':descargarEncuesta();break;
+    case'copiarEnc':try{await navigator.clipboard.writeText(ENC_URL);toast('Enlace copiado')}catch(_){toast('Selecciónelo y cópielo')}break;
     case'usoQuitar':if(can('web_gest'))quitarImgUso(+v);break;
     case'novedad':novForm();break;
     case'verNov':verNovedades();break;
