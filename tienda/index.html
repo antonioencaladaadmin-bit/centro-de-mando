@@ -134,6 +134,7 @@ section.blk{position:relative;padding-block:80px}
 .uso .foto{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--oscuro)}
 .uso .foto img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .uso:hover .foto img{transform:scale(1.06)}
+.uso .foto.conimg{background:#fff}.uso .foto.conimg img{object-fit:contain;padding:12% 8% 16%}.uso .foto.conimg::after{display:none}
 .uso .foto::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(27,30,20,.55));pointer-events:none}
 .uso .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--arena);background:linear-gradient(150deg,#3A4220,#1B1E14)}
 .uso .ph::before{content:"";position:absolute;inset:0;background:var(--topo);background-size:360px;opacity:.16}
@@ -576,8 +577,8 @@ function pintarInfo(){
   red('cIg',INFO.instagram);red('cTt',INFO.tiktok);
   const imgs=Array.isArray(INFO.imgUsos)?INFO.imgUsos:[];
   document.querySelectorAll('[data-uso]').forEach(f=>{const id=imgs[+f.dataset.uso];const ya=f.querySelector('img');
-    if(id&&/^web\/[A-Za-z0-9._-]+$/.test(id)){const src=foto(id);if(!ya||ya.getAttribute('src')!==src){if(ya)ya.remove();const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';f.insertBefore(im,f.firstChild);f.querySelector('.ph').hidden=true}}
-    else{if(ya)ya.remove();f.querySelector('.ph').hidden=false}});
+    if(id&&/^web\/[A-Za-z0-9._-]+$/.test(id)){const src=foto(id);if(!ya||ya.getAttribute('src')!==src){if(ya)ya.remove();const im=document.createElement('img');im.src=src;im.alt='';im.loading='lazy';f.insertBefore(im,f.firstChild);f.querySelector('.ph').hidden=true}f.classList.add('conimg')}
+    else{if(ya)ya.remove();f.querySelector('.ph').hidden=false;f.classList.remove('conimg')}});
   if(okUrl(INFO.google)){const g=$('#gLink');g.href=INFO.google;g.hidden=false}
   pintarWa()}
 
