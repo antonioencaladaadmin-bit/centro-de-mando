@@ -1297,9 +1297,16 @@ function showFactura(v){
     return `<div class="tbl"><table><thead><tr><th>Código</th><th>Detalle</th><th class="n">Cant.</th><th class="n">P. unit. sin IVA</th><th class="n">Desc.</th><th class="n">Total sin IVA</th><th class="n">IVA</th></tr></thead><tbody>${ds.lines.map(i=>`<tr><td class="mono">${esc(i.codigo||codigoDe(S.productos.find(x=>x.id===i.productoId))||'—')}</td><td>${esc(i.productoNombre||'Producto')}${i.series?`<br><small class="mono muted">N.º de serie: ${esc(i.series)}</small>`:''}</td><td class="n">${num(i.cantidad)}</td><td class="n">${money4(i.precioSinIva)}</td><td class="n">${i.descSinIva?money(i.descSinIva):'—'}</td><td class="n">${money(i.baseImponible)}</td><td class="n">${i.tasa}%</td></tr>`).join('')}</tbody></table></div>
     <div class="breakdown" style="padding:0"><div><span>Subtotal sin impuestos</span><b>${money(ds.sinIva)}</b></div>${ds.descSin?`<div><span>Total descuento${v.descTipo==='%'?' ('+num(v.descValor)+'%)':''}</span><b class="neg">−${money(ds.descSin)}</b></div>`:''}${Object.keys(ds.grupos).sort((a,b)=>b-a).map(t=>`<div class="${+t?'strong':''}"><span>Subtotal IVA ${t}%</span><b>${money(ds.grupos[t].base)}</b></div>`).join('')}<div><span>IVA ${ip}%</span><b>${money(ds.iva)}</b></div>${envRow}</div>`})()}
   <div class="totalbox"><span>Total</span><b>${money(v.total)}</b></div>${v.notas?`<p class="muted" style="margin:0;font-size:13px">${esc(v.notas)}</p>`:''}<p class="muted" style="margin:0;font-size:12px">Registro interno del negocio. No es una factura válida ante el SRI.</p></div>
- ${guiaBlock(v)}${sriBlock(v)}${adjBlock(v)}
+ ${serieBlock(v)}${guiaBlock(v)}${sriBlock(v)}${adjBlock(v)}
   <footer><button type="button" class="btn" data-act="editMov" data-id="${v.id}">Editar venta</button><button type="button" class="btn primary" data-close>Listo</button></footer>`);dlg.classList.add("wide");
 }
+
+/* ---------- N.º de serie para la factura del SRI ---------- */
+function serieDesc(i){return `${i.productoNombre||'Producto'} - N.º de serie: ${i.series}`}
+function serieBlock(v){const its=itemsOf(v).filter(i=>i.series);if(!its.length)return '';
+  return `<div class="sri ok"><h3>N.º de serie para la factura del SRI</h3><p>Al hacer la factura, copie este texto en la <b>descripción</b> del producto (o en su detalle adicional) para que el número de serie quede en la factura oficial. Es el respaldo del cliente para transportar su réplica.</p>
+   ${its.map(i=>`<div class="file"><span class="ic">N.º</span><div style="flex:1;min-width:0"><b class="mono" style="overflow-wrap:anywhere">${esc(serieDesc(i))}</b><p>Cantidad: ${num(i.cantidad)}</p></div><button type="button" class="btn sm" data-act="copiarSerie" data-v="${esc(serieDesc(i))}">Copiar</button></div>`).join('')}
+   ${!v.pdfSri?'<p class="muted" style="margin:6px 0 0;font-size:12.5px">Cuando suba el PDF de la factura, revise que el número de serie aparezca en ella.</p>':''}</div>`}
 
 /* ---------- Guía de envío y archivos de la venta ---------- */
 const MAX_ADJ=10;let adjBusy='',adjConfirm='';
@@ -2002,7 +2009,7 @@ let tt;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clea
 const byId=(c,id)=>S[c].find(x=>x.id===id);
 const ACT_PERM={addEmp:'col_gest',editEmp:'col_gest',bono:'col_gest',penal:'col_gest',delEmp:'col_gest',delAdj:'col_gest',inhabilitar:'col_gest',reactivar:'col_gest',addSocio:'col_gest',editSocio:'col_gest',pagarSocio:'col_gest',pagarSueldo:'col_gest',addProv:'col_gest',editProv:'col_gest',tareaDel:'col_gest',verSalida:'col_ver',tipoCol:'col_ver',compraProv:'mov_compra',
  addProd:'inv_edit',editProd:'inv_edit',delProd:'inv_edit',inc:'inv_edit',dec:'inv_edit',quitarFoto:'inv_edit',fotoPrincipal:'inv_edit',precioCfg:'inv_edit',usarSug:'inv_edit',recibir:'inv_recep',nuevaCompraPend:'mov_compra',
- clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',adjQuitar:'arch_edit',adjQuitarNo:'arch_edit',adjQuitarSi:'arch_edit',copiarGuia:'hist_ver',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
+ clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',adjQuitar:'arch_edit',adjQuitarNo:'arch_edit',adjQuitarSi:'arch_edit',copiarGuia:'hist_ver',copiarSerie:'hist_ver',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
  detMov:'hist_ver',editMov:'mov_edit',delMov:'mov_edit',cobro:'mov_edit',
  cajaSel:'caja_ver',cajaMas:'caja_ver',verTr:'caja_ver',cajaCfg:'caja_gest',traspaso:'caja_gest',acreditar:'caja_gest',arqueo:'caja_gest',arqAjuste:'caja_gest',delTr:'caja_gest',
  per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',usoQuitar:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
@@ -2115,6 +2122,7 @@ document.addEventListener('click',async e=>{
     case'adjQuitar':adjConfirm=id+':'+v;showFactura(byId('movimientos',id));break;
     case'adjQuitarNo':adjConfirm='';showFactura(byId('movimientos',id));break;
     case'adjQuitarSi':quitarAdjunto(id,+v);break;
+    case'copiarSerie':try{await navigator.clipboard.writeText(v);toast('Copiado: péguelo en la descripción del producto en la factura')}catch(_){toast('Selecciónelo y cópielo')}break;
     case'copiarGuia':try{await navigator.clipboard.writeText(v);toast('Guía copiada')}catch(_){toast('Selecciónela y cópiela')}break;
     case'sriQuitarNo':sriConfirm='';showFactura(byId('movimientos',id));break;
     case'sriQuitarSi':quitarSri(id);break;
