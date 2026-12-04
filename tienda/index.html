@@ -300,6 +300,7 @@ form.dejar textarea{min-height:100px;resize:vertical}
 .cbox .ic.wa{background:var(--wa);color:#fff}
 .cbox span{display:block;font:700 12px var(--f);letter-spacing:.1em;text-transform:uppercase;color:#9E9779}
 .cbox b{color:#fff;font-size:16px;overflow-wrap:anywhere}
+#cHor{white-space:pre-line}
 .cbox .btn{margin-left:auto}
 .redes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 @media (max-width:860px){.c-grid{grid-template-columns:1fr}.mapa{min-height:240px}.cbox .btn{display:none}}
@@ -509,7 +510,7 @@ function pintarWa(){document.querySelectorAll('[data-wa]').forEach(a=>{const l=w
 function pintarInfo(){
   $('#cUbic').textContent=INFO.ubicacion||'Conocoto, Quito, Ecuador';
   $('#cWa').textContent=waNum()?'+'+waNum().replace(/^(\d{3})(\d{2})(\d{3})(\d+)$/,'$1 $2 $3 $4'):'Próximamente';
-  $('#cHor').textContent=INFO.horario||'Lunes a sábado';$('#cMail').textContent=INFO.correo||'—';
+  $('#cHor').textContent=(INFO.horario||'Lunes a sábado').replace(/\s*·\s*/g,'\n');$('#cMail').textContent=INFO.correo||'—';
   const redes=[['Instagram',INFO.instagram],['Facebook',INFO.facebook],['TikTok',INFO.tiktok]].filter(([,u])=>okUrl(u));
   $('#redes').innerHTML=redes.map(([n,u])=>`<a class="btn ln sm" style="color:var(--arena)" href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('');
   if(okUrl(INFO.google)){const g=$('#gLink');g.href=INFO.google;g.hidden=false}
