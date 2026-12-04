@@ -503,7 +503,8 @@ function icoCat(c){const n=c.toLowerCase();const k=c==='Todas'?'todo':/r[eé]pli
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`}
 
 let INFO={},PRODS=[],RES=[],CAT='Todas',Q='',VERRES=6;
-const waNum=()=>(INFO.whatsapp||'').replace(/\D/g,'');
+const WA_RESPALDO='593988937243'; // por si la base de datos tarda en responder, los botones igual abren WhatsApp
+const waNum=()=>((INFO.whatsapp||'').replace(/\D/g,'')||WA_RESPALDO);
 const waLink=t=>waNum()?`https://wa.me/${waNum()}?text=${encodeURIComponent(t)}`:'';
 function pintarWa(){document.querySelectorAll('[data-wa]').forEach(a=>{const l=waLink(a.dataset.wa);if(l){a.href=l;a.target='_blank';a.rel='noopener'}else{a.href='#contacto';a.removeAttribute('target')}})}
 
