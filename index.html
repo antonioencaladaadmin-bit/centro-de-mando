@@ -1082,7 +1082,7 @@ function vInvUsr(){
    `<div class="grid">${list.map(p=>{const u=fotoUrl(p),q0=num(p.cantidad),low=num(p.minimo)>0&&q0<=num(p.minimo);return `<article class="card prod">
     ${u?`<div class="pfoto"><button type="button" class="pfimg" data-act="preview" data-u="${esc(u)}" data-n="${esc(p.nombre)}" data-t="${esc(p.foto.tipo||'image/jpeg')}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(u)}" alt="${esc(p.nombre)}" loading="lazy"></button></div>`:''}
     <div class="head"><div><h3>${esc(p.nombre)}</h3><p>${esc(p.categoria||'Sin categoría')} · ${esc(p.unidad||'unidad')}${enCamino(p.id)?` · <b class="pos">+${enCamino(p.id)} por recibir</b>`:''}</p></div>${q0<=0?'<span class="tag penalizacion">Agotado</span>':low?'<span class="tag low">Quedan pocos</span>':''}</div>
-    <div class="mesline"><span>Disponible: <b>${q0}</b></span><span>Precio: <b>${money(p.precio)}</b></span></div></article>`}).join('')}</div>`;
+    <div class="mesline"><span>Disponible: <b>${q0}</b></span><span>Precio: <b>${money(precioOf(p))}</b>${ofertaOk(p)?` <s class="muted">${money(p.precio)}</s>`:''}</span></div></article>`}).join('')}</div>`;
   return head(2,'Inventario')+`<div class="bar"><input type="search" id="qProd" class="grow" data-live="1" placeholder="Buscar producto" value="${esc(UI.qProd)}"></div>${body}`}
 function vInventario(){
   if(!can('inv_costos'))return vInvUsr();
@@ -1102,10 +1102,10 @@ function vInventario(){
   if(!ps.length)body=loadingNote()||emptyState(esMat?'Aún no hay materias primas':'Aún no hay productos',esMat?'Registre una compra de materia prima en Movimientos, o añádala aquí con su cantidad y costo.':'Añada lo que vende con su cantidad, costo y precio, o regístrelo al hacer una compra.',addBtn);
   else if(!list.length)body=emptyState('Sin resultados','Ningún producto coincide con el filtro.');
   else body=`<div class="grid">${list.map(p=>{
-    const c=num(p.costo),pr=num(p.precio),mg=pr>0?((pr-c)/pr*100):0,isLow=num(p.minimo)>0&&num(p.cantidad)<=num(p.minimo);
+    const c=num(p.costo),pr=num(p.precio),pe=precioOf(p),mg=pe>0?((pe-c)/pe*100):0,isLow=num(p.minimo)>0&&num(p.cantidad)<=num(p.minimo);
     return `<article class="card prod">
       ${fotoBlock(p)}
-      <div class="head"><div><h3>${esc(p.nombre)} ${p.web?'<span class="webtag">En la web</span>':''}</h3><p>${esc(p.categoria||'Sin categoría')} · ${esc(p.unidad||'unidad')}${enCamino(p.id)?` · <b class="pos">+${enCamino(p.id)} por recibir</b>`:''}</p></div>${isLow?'<span class="tag low">Stock bajo</span>':''}</div>
+      <div class="head"><div><h3>${esc(p.nombre)} ${p.web?'<span class="webtag">En la web</span>':''}${ofertaOk(p)?` <span class="webtag" style="background:#FDECDC;color:#8A3B0C">Descuento: ${money(p.precioOferta)}</span>`:''}</h3><p>${esc(p.categoria||'Sin categoría')} · ${esc(p.unidad||'unidad')}${enCamino(p.id)?` · <b class="pos">+${enCamino(p.id)} por recibir</b>`:''}</p></div>${isLow?'<span class="tag low">Stock bajo</span>':''}</div>
       <div class="trio">
         <label>Cantidad<div class="stepper"><button type="button" data-act="dec" data-id="${p.id}" aria-label="Restar uno">−</button><input type="number" id="q_${p.id}" data-f="cantidad" data-id="${p.id}" value="${esc(num(p.cantidad))}" inputmode="decimal"><button type="button" data-act="inc" data-id="${p.id}" aria-label="Sumar uno">+</button></div></label>
         <label>Costo $<input type="number" id="c_${p.id}" step="0.01" data-f="costo" data-id="${p.id}" value="${esc(c)}" inputmode="decimal"></label>
@@ -1141,6 +1141,8 @@ function precioCfgForm(){const f=precioCfg();
    submit:async v=>{await putCaja({...(S.caja||{}),gananciaDef:num(v.g),comisionPct:num(v.com),cubreCom:!!v.cubre,ivaPct:num(v.iva),cobraIva:!!v.cobraIva});toast('Cálculo de precios actualizado')}});
 }
 
+const ofertaOk=p=>{const o=num(p&&p.precioOferta);return o>0&&o<num(p&&p.precio)};
+const precioOf=p=>ofertaOk(p)?num(p.precioOferta):num(p&&p.precio);
 const PROD_FIELDS=()=>[
   {k:'nombre',l:'Nombre',req:1,full:1},
   {k:'categoria',l:'Categoría',list:[...new Set(S.productos.map(p=>p.categoria).filter(Boolean))]},
@@ -1150,6 +1152,7 @@ const PROD_FIELDS=()=>[
   {k:'costo',l:'Costo de compra ($)',type:'number'},
   {k:'ganancia',l:'Ganancia deseada (%)',type:'number',ph:`Si lo deja vacío: ${precioCfg().g}%`},
   {k:'precio',l:'Precio de venta ($), solo productos',type:'number',ph:'Vacío = usar el sugerido'},
+  {k:'precioOferta',l:'Precio con descuento ($)',type:'number',ph:'Vacío = sin descuento'},
   {k:'codigo',l:'Código (va en la factura)',ph:'Vacío = se genera solo'},
   {k:'ivaTarifa',l:'IVA del producto',type:'select',opts:TARIFAS},
   {k:'web',l:'Mostrar en la página web',type:'checkbox',full:1},
@@ -1158,7 +1161,9 @@ const PROD_FIELDS=()=>[
 ];
 function prodForm(p){
   openForm({title:p?`Editar ${claseDe(p)==='materia'?'materia prima':'producto'}`:`Añadir ${UI.invTab==='materia'?'materia prima':'producto'}`,fields:PROD_FIELDS(),values:p?{ivaTarifa:'15',...p,clase:claseDe(p)}:{unidad:'unidad',cantidad:0,minimo:0,clase:UI.invTab,ivaTarifa:'15'},
-    submit:async v=>{await put('productos',p?p.id:uid(),{...(p||{}),...v,web:!!v.web,destacado:!!v.destacado,cantidad:num(v.cantidad),minimo:num(v.minimo),costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia),precio:v.clase==='materia'?num(v.precio):v.precio===''?sugerido({costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia)}):num(v.precio)});UI.invTab=v.clase==='materia'?'materia':'producto';toast(p?'Guardado':'Añadido al inventario')}});
+    submit:async v=>{const rec={...(p||{}),...v,web:!!v.web,destacado:!!v.destacado,cantidad:num(v.cantidad),minimo:num(v.minimo),costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia),precio:v.clase==='materia'?num(v.precio):v.precio===''?sugerido({costo:num(v.costo),ganancia:v.ganancia===''?'':num(v.ganancia)}):num(v.precio)};
+      let avisoOferta='';if(rec.clase==='materia'||v.precioOferta===''||v.precioOferta===undefined||num(v.precioOferta)<=0)rec.precioOferta='';else if(num(v.precioOferta)>=num(rec.precio)){rec.precioOferta='';avisoOferta='El precio con descuento debe ser menor que el precio de venta. No se aplicó.'}else rec.precioOferta=Math.round(num(v.precioOferta)*100)/100;
+      await put('productos',p?p.id:uid(),rec);if(avisoOferta)toast(avisoOferta);UI.invTab=v.clase==='materia'?'materia':'producto';toast(p?'Guardado':'Añadido al inventario')}});
 }
 
 /* ---------- 3. Archivo digital ---------- */
@@ -1540,7 +1545,7 @@ function itemRow(it,i,t){
 
     <div class="item-n">
       <label>Cant.<input type="number" id="it_cant_${i}" data-it="cantidad" data-i="${i}" step="any" min="0" value="${esc(it.cantidad)}" inputmode="decimal"></label>
-      ${t==='merma'?`<div class="pfix"><span class="lbl">Costo unit.</span><b class="mono">${money(it.precioUnit||0)}</b><small>${p?'del inventario · quedan '+num(p.cantidad):'elija un producto'}</small></div>`:t==='venta'&&p&&num(p.precio)>0?`<div class="pfix"><span class="lbl">P. unit.</span><b class="mono">${money(it.precioUnit)}</b><small>${num(it.precioUnit)===num(p.precio)?'con IVA, del inventario':'precio de esa venta'}${ivaK()?` · sin IVA ${money4(num(it.precioUnit)/(1+tasaDe(it.productoId)/100))}`:''}</small></div>`:`<label>${t==='venta'?'Precio de venta $':'P. unit. $'}<input type="number" id="it_prec_${i}" data-it="precioUnit" data-i="${i}" step="0.01" min="0" value="${esc(it.precioUnit)}" inputmode="decimal"></label>`}
+      ${t==='merma'?`<div class="pfix"><span class="lbl">Costo unit.</span><b class="mono">${money(it.precioUnit||0)}</b><small>${p?'del inventario · quedan '+num(p.cantidad):'elija un producto'}</small></div>`:t==='venta'&&p&&precioOf(p)>0?`<div class="pfix"><span class="lbl">P. unit.</span><b class="mono">${money(it.precioUnit)}</b><small>${num(it.precioUnit)===precioOf(p)?(ofertaOk(p)?'con descuento, antes '+money(p.precio):'con IVA, del inventario'):'precio de esa venta'}${ivaK()?` · sin IVA ${money4(num(it.precioUnit)/(1+tasaDe(it.productoId)/100))}`:''}</small></div>`:`<label>${t==='venta'?'Precio de venta $':'P. unit. $'}<input type="number" id="it_prec_${i}" data-it="precioUnit" data-i="${i}" step="0.01" min="0" value="${esc(it.precioUnit)}" inputmode="decimal"></label>`}
       <div class="sub"><span class="lbl">${ivaK()?'Total con IVA':'Subtotal'}</span><b class="mono" id="it_sub_${i}">${money(num(it.cantidad)*num(it.precioUnit))}</b><small id="it_sin_${i}">${itemSinIva(it)}</small></div>
     </div>
     ${p&&t!=='merma'?`<label class="chk" style="font-size:13px"><input type="checkbox" id="it_af_${i}" data-it="afecta" data-i="${i}" ${it.afecta?'checked':''}> ${t==='venta'?'Descontar del inventario':'Sumar al inventario'} (${num(p.cantidad)} ${esc(p.unidad||'')} ahora)</label>`:''}
@@ -2089,7 +2094,7 @@ document.addEventListener('click',async e=>{
     case'editMov':{const m=byId('movimientos',id);if(!m)break;closeDlg();const its=itemsOf(m);mf={...blankMov(m.tipo),id:m.id,tipo:m.tipo,fecha:m.fecha,concepto:m.concepto||'',cantidad:String(m.cantidad??1),precioUnit:String(m.precioUnit??''),cliente:m.cliente||'',cliTipo:m.cliTipo||'cf',cliId:m.cliId||'',cliCorreo:m.cliCorreo||'',cliTel:m.cliTel||'',cliDir:m.cliDir||'',tarjeta:m.tarjeta||'credito',proveedor:m.proveedor||'',documento:m.documento||'',docExterno:m.docExterno||'',sriNumero:m.sriNumero||'',metodo:m.metodo||'Efectivo',cuenta:cuentaMov(m),envio:num(m.envio)?String(num(m.envio)):'',envioCosto:num(m.envioCosto)?String(num(m.envioCosto)):'',envioQuien:m.envioQuien||'',guiaEnvio:m.guiaEnvio||'',transp:num(m.transporte)?String(num(m.transporte)):'',transpPago:m.transpPago||'estimado',recepcion:m.pendiente?(m.etapa||'pagado'):'recibido',eta:m.eta||'',guia:m.guia||'',motivo:m.motivo||MOTIVOS[0],catEgreso:m.categoria||'Otro egreso',dueno:m.dueno||'',descValor:String(m.descValor??0),descTipo:m.descTipo||'$',notas:m.notas||'',
       items:its.length?its.map(i=>({productoId:i.productoId&&S.productos.some(p=>p.id===i.productoId)?i.productoId:'',productoLibre:i.productoId&&S.productos.some(p=>p.id===i.productoId)?'':(i.productoNombre||''),cantidad:String(num(i.cantidad)),precioUnit:String(num(i.precioUnit)),afecta:i.productoId?!!i.afecta:true,series:i.series||''})):[blankItem()]};go('movimientos');window.scrollTo(0,0);break}
     case'delMov':{const m=byId('movimientos',id);openConfirm('Eliminar movimiento',`Se eliminará ${TIPOS[m.tipo].l.toLowerCase()} del ${fDate(m.fecha)} por ${money(m.total)}.${m.afecta?' El inventario se ajustará de vuelta.':''}${m.ajusteId?' El bono seguirá en la ficha del empleado, pero ya no contará en el balance.':''}`,'Eliminar',()=>delMov(m));break}
-    case'mTipo':mf.tipo=v;mf.items.forEach(it=>{const p=S.productos.find(x=>x.id===it.productoId);if(p)it.precioUnit=String(v==='venta'?num(p.precio):num(p.costo))});render();break;
+    case'mTipo':mf.tipo=v;mf.items.forEach(it=>{const p=S.productos.find(x=>x.id===it.productoId);if(p)it.precioUnit=String(v==='venta'?precioOf(p):num(p.costo))});render();break;
     case'addItem':mf.items.push(blankItem());render();setTimeout(()=>document.getElementById('it_prod_'+(mf.items.length-1))?.focus(),0);break;
     case'delItem':mf.items.splice(+b.dataset.i,1);if(!mf.items.length)mf.items=[blankItem()];render();break;
     case'resetMov':mf=blankMov(mf.tipo);render();break;
@@ -2166,7 +2171,7 @@ $('#view').addEventListener('input',e=>{
   }
   if(el.dataset.it){const i=+el.dataset.i,k=el.dataset.it,it=mf.items[i];if(!it)return;it[k]=el.type==='checkbox'?el.checked:el.value;
     if(k==='cantidad'||k==='precioUnit'){const sb=document.getElementById('it_sub_'+i);if(sb)sb.textContent=money(num(it.cantidad)*num(it.precioUnit));if(mf.tipo==='compra')updTotals();const si=document.getElementById('it_sin_'+i);if(si)si.textContent=itemSinIva(it);updTotals();return}
-    if(k==='productoId'){const p=S.productos.find(x=>x.id===el.value);if(p){it.precioUnit=String(mf.tipo==='venta'?num(p.precio):num(p.costo));it.afecta=true;it.productoLibre=''}render();return}
+    if(k==='productoId'){const p=S.productos.find(x=>x.id===el.value);if(p){it.precioUnit=String(mf.tipo==='venta'?precioOf(p):num(p.costo));it.afecta=true;it.productoLibre=''}render();return}
     if(k==='afecta')render();
   }
 });
