@@ -533,7 +533,7 @@ const UI={qEmp:'',openAdj:new Set(),qProd:'',catProd:'',arch:'negocio',fDesde:''
 const METODOS=['Efectivo','Transferencia','Deuna','Tarjeta','Link de pago','Otro'];
 const metSelect=(id,val)=>`<select id="${id}" data-live="1"><option value="">Todos los métodos</option>${METODOS.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
 let mf=blankMov();
-function blankMov(t){return{id:'',tipo:t||'venta',fecha:today(),concepto:'',productoId:'',productoLibre:'',cantidad:'1',precioUnit:'',cliente:'',proveedor:'',documento:'',metodo:'Efectivo',cuenta:'efectivo',descValor:'0',descTipo:'$',motivo:MOTIVOS[0],catEgreso:'Otro egreso',dueno:'',envio:'',envioCosto:'',envioQuien:'',transp:'',transpPago:'estimado',recepcion:'recibido',eta:'',guia:'',afecta:true,notas:'',cliTipo:'cf',cliId:'',cliCorreo:'',cliTel:'',cliDir:'',tarjeta:'credito',items:[blankItem()]}}
+function blankMov(t){return{id:'',tipo:t||'venta',fecha:today(),concepto:'',productoId:'',productoLibre:'',cantidad:'1',precioUnit:'',cliente:'',proveedor:'',documento:'',metodo:'Efectivo',cuenta:'efectivo',descValor:'0',descTipo:'$',motivo:MOTIVOS[0],catEgreso:'Otro egreso',dueno:'',envio:'',envioCosto:'',envioQuien:'',transp:'',transpPago:'estimado',recepcion:'recibido',eta:'',guia:'',afecta:true,notas:'',cliTipo:'cf',cliId:'',cliCorreo:'',cliTel:'',cliDir:'',tarjeta:'credito',guiaEnvio:'',items:[blankItem()]}}
 
 
 
@@ -1265,7 +1265,7 @@ function archFacturas(){
   const vs=ventas();
   const prods=[...new Set(vs.flatMap(v=>itemsOf(v).map(i=>i.productoNombre)).filter(Boolean))].sort();
   const q=UI.fCli.toLowerCase();
-  const list=vs.filter(v=>(!UI.fDesde||v.fecha>=UI.fDesde)&&(!UI.fHasta||v.fecha<=UI.fHasta)&&(!UI.fProd||itemsOf(v).some(i=>i.productoNombre===UI.fProd))&&(!UI.fMet||(v.metodo||'')===UI.fMet)&&(!q||[(v.cliente||''),(v.documento||''),(v.sriNumero||'')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fecha+b.documento).localeCompare(a.fecha+a.documento));
+  const list=vs.filter(v=>(!UI.fDesde||v.fecha>=UI.fDesde)&&(!UI.fHasta||v.fecha<=UI.fHasta)&&(!UI.fProd||itemsOf(v).some(i=>i.productoNombre===UI.fProd))&&(!UI.fMet||(v.metodo||'')===UI.fMet)&&(!q||[(v.cliente||''),(v.documento||''),(v.sriNumero||''),(v.guiaEnvio||'')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fecha+b.documento).localeCompare(a.fecha+a.documento));
   const cli={};list.forEach(v=>{const k=(v.cliente||'Consumidor final').trim();cli[k]=cli[k]||{n:0,t:0,u:''};cli[k].n++;cli[k].t+=num(v.total);if(v.fecha>cli[k].u)cli[k].u=v.fecha});
   const cl=Object.entries(cli).sort((a,b)=>b[1].t-a[1].t);
   const filt=UI.fDesde||UI.fHasta||UI.fProd||UI.fCli||UI.fMet;
@@ -1297,9 +1297,37 @@ function showFactura(v){
     return `<div class="tbl"><table><thead><tr><th>Código</th><th>Detalle</th><th class="n">Cant.</th><th class="n">P. unit. sin IVA</th><th class="n">Desc.</th><th class="n">Total sin IVA</th><th class="n">IVA</th></tr></thead><tbody>${ds.lines.map(i=>`<tr><td class="mono">${esc(i.codigo||codigoDe(S.productos.find(x=>x.id===i.productoId))||'—')}</td><td>${esc(i.productoNombre||'Producto')}</td><td class="n">${num(i.cantidad)}</td><td class="n">${money4(i.precioSinIva)}</td><td class="n">${i.descSinIva?money(i.descSinIva):'—'}</td><td class="n">${money(i.baseImponible)}</td><td class="n">${i.tasa}%</td></tr>`).join('')}</tbody></table></div>
     <div class="breakdown" style="padding:0"><div><span>Subtotal sin impuestos</span><b>${money(ds.sinIva)}</b></div>${ds.descSin?`<div><span>Total descuento${v.descTipo==='%'?' ('+num(v.descValor)+'%)':''}</span><b class="neg">−${money(ds.descSin)}</b></div>`:''}${Object.keys(ds.grupos).sort((a,b)=>b-a).map(t=>`<div class="${+t?'strong':''}"><span>Subtotal IVA ${t}%</span><b>${money(ds.grupos[t].base)}</b></div>`).join('')}<div><span>IVA ${ip}%</span><b>${money(ds.iva)}</b></div>${envRow}</div>`})()}
   <div class="totalbox"><span>Total</span><b>${money(v.total)}</b></div>${v.notas?`<p class="muted" style="margin:0;font-size:13px">${esc(v.notas)}</p>`:''}<p class="muted" style="margin:0;font-size:12px">Registro interno del negocio. No es una factura válida ante el SRI.</p></div>
-  ${sriBlock(v)}
+ ${guiaBlock(v)}${sriBlock(v)}${adjBlock(v)}
   <footer><button type="button" class="btn" data-act="editMov" data-id="${v.id}">Editar venta</button><button type="button" class="btn primary" data-close>Listo</button></footer>`);dlg.classList.add("wide");
 }
+
+/* ---------- Guía de envío y archivos de la venta ---------- */
+const MAX_ADJ=10;let adjBusy='',adjConfirm='';
+const SERVIENTREGA_URL='https://www.servientrega.com.ec/';
+function waDe(tel){let d=String(tel||'').replace(/\D/g,'');if(/^0\d{9}$/.test(d))d='593'+d.slice(1);return /^\d{11,13}$/.test(d)?d:''}
+function guiaBlock(v){if(!v.guiaEnvio)return '';const wa=waDe(v.cliTel);
+  const txt=`Hola${v.cliente?' '+v.cliente.split(' ')[0]:''}, su pedido de ${(S.negocio||{}).nombre||'Airsoft.ec'} ya fue enviado. Número de guía: ${v.guiaEnvio}. Puede rastrearlo en ${SERVIENTREGA_URL} (opción Rastreo).`;
+  return `<div class="sri ok"><h3>Envío</h3><p>${v.envioQuien?esc(v.envioQuien)+' · ':''}Guía <b class="mono" id="guiaTxt">${esc(v.guiaEnvio)}</b></p>
+   <div class="bar"><button type="button" class="btn sm" data-act="copiarGuia" data-v="${esc(v.guiaEnvio)}">Copiar guía</button><a class="btn sm" href="${SERVIENTREGA_URL}" target="_blank" rel="noopener noreferrer">Rastrear en Servientrega ↗</a>${wa?`<a class="btn sm primary" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer">Enviar guía al cliente por WhatsApp</a>`:''}</div>
+   <p class="muted" style="margin:6px 0 0;font-size:12.5px">${wa?'':'Para mandar la guía por WhatsApp desde aquí, ponga el teléfono del cliente en la venta. '}En la página de Servientrega pegue el número en "Rastreo".</p></div>`}
+function adjBlock(v){const as=Array.isArray(v.adjuntos)?v.adjuntos:[];
+  const pick=AS&&can('arch_edit')&&as.length<MAX_ADJ?`<label class="btn sm ${as.length?'':'primary'}" for="adjFile" tabindex="0">＋ Añadir archivos<input type="file" id="adjFile" class="fhid" accept="application/pdf,image/jpeg,image/png,image/webp" multiple data-id="${v.id}"></label>`:'';
+  return `<div class="sri ${as.length?'ok':''}"><h3>Otros archivos de esta venta</h3><p>Guía de Servientrega, comprobante de transferencia o Deuna, voucher de tarjeta, fotos del paquete… Hasta ${MAX_ADJ} archivos (PDF o foto).</p>
+   ${adjBusy===v.id?'<p>Subiendo…</p>':as.map((a,i)=>`<div class="file"><span class="ic">${a.tipo==='application/pdf'?'PDF':'FOTO'}</span><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${esc(a.nombre||'Archivo')}</b><p>${a.subido?fDate(isoD(new Date(a.subido))):''}${a.bytes?' · '+kb(a.bytes):''}</p></div><div class="bar" style="gap:6px"><button type="button" class="btn sm" data-act="preview" data-u="${esc(blobUrl(a.id))}" data-n="${esc(a.nombre||'Archivo')}" data-t="${esc(a.tipo||'application/pdf')}" data-back="venta" data-id="${v.id}">Ver</button>${AS&&can('arch_edit')?(adjConfirm===v.id+':'+i?`<button type="button" class="btn sm bad" data-act="adjQuitarSi" data-id="${v.id}" data-v="${i}">Sí, quitar</button><button type="button" class="btn sm ghost" data-act="adjQuitarNo" data-id="${v.id}">No</button>`:`<button type="button" class="btn sm ghost" data-act="adjQuitar" data-id="${v.id}" data-v="${i}">Quitar</button>`):''}</div></div>`).join('')}
+   ${pick?`<div class="bar">${pick}</div>`:''}<p class="ferr" id="adjErr" hidden></p></div>`}
+async function subirAdjuntos(id,files){const v=byId('movimientos',id);if(!v||!AS)return;
+  const ya=Array.isArray(v.adjuntos)?v.adjuntos:[],libres=MAX_ADJ-ya.length;if(libres<=0){toast(`Máximo ${MAX_ADJ} archivos por venta`);return}
+  const lista=[...files].filter(f=>/^(application\/pdf|image\/(jpeg|png|webp))$/.test(docType(f)));
+  if(!lista.length){toast('Elija archivos PDF, JPG, PNG o WEBP');return}
+  adjBusy=id;showFactura(v);const nuevos=[];
+  for(const f of lista.slice(0,libres)){const type=docType(f);try{const up=await AS.upload(f,{type,carpeta:'ven'});nuevos.push({id:up.id,nombre:String(f.name||'Archivo').slice(0,120),tipo:type,bytes:up.sizeBytes,subido:Date.now()})}catch(err){toast(docErrMsg(err))}}
+  const cur=byId('movimientos',id)||v;let nv=cur;
+  if(nuevos.length){nv={...cur,adjuntos:[...(Array.isArray(cur.adjuntos)?cur.adjuntos:[]),...nuevos]};try{await put('movimientos',id,nv)}catch(e){for(const a of nuevos){try{await AS.delete(a.id)}catch(_){}}nv=cur}}
+  adjBusy='';if(dlg.open)showFactura(nv);if(nuevos.length)toast(nuevos.length>1?`${nuevos.length} archivos guardados`:'Archivo guardado');if(lista.length>libres)toast(`Solo se guardaron ${libres}: máximo ${MAX_ADJ} por venta`)}
+async function quitarAdjunto(id,i){const v=byId('movimientos',id);if(!v||!Array.isArray(v.adjuntos)||!v.adjuntos[i])return;const a=v.adjuntos[i];
+  const nv={...v,adjuntos:v.adjuntos.filter((_,k)=>k!==i)};if(!nv.adjuntos.length)delete nv.adjuntos;
+  try{await put('movimientos',id,nv)}catch(e){return}if(AS){try{await AS.delete(a.id)}catch(_){}}adjConfirm='';if(dlg.open)showFactura(nv);toast('Archivo quitado')}
+document.getElementById('dlg').addEventListener('change',e=>{const el=e.target;if(el.id==='adjFile'&&el.files&&el.files.length){if(!can('arch_edit')){toast('Su usuario no tiene permiso para hacer esto');return}subirAdjuntos(el.dataset.id,el.files)}});
 
 /* ---------- PDF oficial del SRI ---------- */
 let AS;let sriBusy='',sriConfirm='';
@@ -1342,7 +1370,7 @@ function vHistorial(){
   const all=[...S.movimientos].filter(m=>!soloV||m.tipo==='venta').sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
   const meses=[...new Set(all.map(m=>ym(m.fecha)))].filter(Boolean);
   const q=UI.hQ.toLowerCase();
-  const list=all.filter(m=>(!UI.hTipo||m.tipo===UI.hTipo)&&(!UI.hMes||ym(m.fecha)===UI.hMes)&&(!UI.hMet||(m.metodo||'')===UI.hMet)&&(!q||[m.concepto,itemsTxt(m),m.cliente,m.proveedor,m.documento,m.sriNumero,m.docExterno].join(' ').toLowerCase().includes(q)));
+  const list=all.filter(m=>(!UI.hTipo||m.tipo===UI.hTipo)&&(!UI.hMes||ym(m.fecha)===UI.hMes)&&(!UI.hMet||(m.metodo||'')===UI.hMet)&&(!q||[m.concepto,itemsTxt(m),m.cliente,m.proveedor,m.documento,m.sriNumero,m.guiaEnvio,m.docExterno].join(' ').toLowerCase().includes(q)));
   const inc=sum(list.filter(m=>TIPOS[m.tipo]?.s>0),'total'),out=sum(list.filter(m=>TIPOS[m.tipo]?.s<0),'total');
   let grp='',lastD='';
   list.forEach(m=>{if(m.fecha!==lastD){lastD=m.fecha;grp+=`<div class="day">${fDate(m.fecha)}</div>`}
@@ -1366,6 +1394,7 @@ function showMov(m){
   ${m.cliente?`<dt>Cliente</dt><dd>${esc(m.cliente)}</dd>`:''}${m.proveedor?`<dt>Proveedor</dt><dd>${esc(m.proveedor)}</dd>`:''}
   ${m.documento?`<dt>N.º</dt><dd class="mono">${esc(m.documento)}</dd>`:''}${m.docExterno?`<dt>${m.tipo==='compra'?'Factura del proveedor':'Factura o recibo'}</dt><dd class="mono">${esc(m.docExterno)}</dd>`:''}
   ${m.sriNumero?`<dt>Factura SRI</dt><dd class="mono">${esc(m.sriNumero)}</dd>`:''}
+  ${m.guiaEnvio?`<dt>Guía de envío</dt><dd class="mono">${esc(m.guiaEnvio)}</dd>`:''}${(m.adjuntos||[]).length?`<dt>Archivos</dt><dd>${m.adjuntos.length} adjunto(s)</dd>`:''}
   <dt>Pago</dt><dd>${esc(m.metodo||'—')}</dd>
   ${num(m.envio)||num(m.envioCosto)?`<dt>Envío</dt><dd>Cobrado ${money(m.envio)}${num(m.envioCosto)?` · pagado al repartidor ${money(m.envioCosto)}${m.envioQuien?' ('+esc(m.envioQuien)+')':''}`:''} · <b class="${num(m.envio)-num(m.envioCosto)>=0?'pos':'neg'}">resultado ${money(r2(num(m.envio)-num(m.envioCosto)))}</b></dd>`:''}
   ${m.tipo==='compra'?`<dt>Recepción</dt><dd>${m.pendiente?`<span class="tag low">Pendiente · ${esc(etapaL(m.etapa))}</span>${m.eta?' · llega aprox. '+fDate(m.eta):''}`:m.recibidoEn?'Recibida el '+fDate(m.recibidoEn):'Recibida'}${m.guia?' · guía '+esc(m.guia):''}${m.notaRecepcion?' · '+esc(m.notaRecepcion):''}</dd>`:''}
@@ -1506,7 +1535,7 @@ function vMovimientos(){
     <div class="fgrid">
       <label class="f">Fecha<input type="date" id="m_fecha" data-m="fecha" value="${esc(mf.fecha)}" required></label>
       <div class="f docno"><span>N.º de ${TIPOS[t].l.toLowerCase()}</span><b class="mono">${esc((()=>{const pm=mf.id&&S.movimientos.find(m=>m.id===mf.id);return pm&&docOk(t,pm.documento)?pm.documento:nextDoc(t)})())}</b><small>automático</small></div>
-      ${t==='venta'?`<label class="f full">N.º de factura del SRI<input type="text" id="m_sri" data-m="sriNumero" value="${esc(mf.sriNumero||'')}" placeholder="Opcional, ej. 001-001-000000123"></label>`:t==='merma'?`<label class="f">Qué pasó<select id="m_motivo" data-m="motivo">${MOTIVOS.map(o=>`<option ${o===mf.motivo?'selected':''}>${o}</option>`).join('')}</select></label>`:`<label class="f">${t==='compra'?'N.º de factura del proveedor':'N.º de factura o recibo'}<input type="text" id="m_docext" data-m="docExterno" value="${esc(mf.docExterno||'')}" placeholder="Opcional"></label>`}
+      ${t==='venta'?'':t==='merma'?`<label class="f">Qué pasó<select id="m_motivo" data-m="motivo">${MOTIVOS.map(o=>`<option ${o===mf.motivo?'selected':''}>${o}</option>`).join('')}</select></label>`:`<label class="f">${t==='compra'?'N.º de factura del proveedor':'N.º de factura o recibo'}<input type="text" id="m_docext" data-m="docExterno" value="${esc(mf.docExterno||'')}" placeholder="Opcional"></label>`}
       ${t==='venta'?cliHtml():''}
       ${t==='gasto'?`<label class="f full">Tipo de egreso<select id="m_cat" data-m="catEgreso">${CATS_EGRESO.map(o=>`<option ${o===mf.catEgreso?'selected':''}>${o}</option>`).join('')}</select></label>`:''}
       ${t==='gasto'&&mf.catEgreso===RETIRO?`<p class="muted" style="margin:0;font-size:13px;grid-column:1/-1">Es dinero que usted, como dueño, saca para sí mismo. Sale de la caja, pero en el Balance no cuenta como egreso del negocio: aparece aparte como retiro del dueño.</p>`:(t==='compra'||t==='gasto')?`<label class="f full">Proveedor<input type="text" id="m_proveedor" data-m="proveedor" value="${esc(mf.proveedor)}" list="dlProv" placeholder="Elija uno de sus proveedores o escriba"><datalist id="dlProv">${soloProvs().map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist></label>`:''}
@@ -1523,10 +1552,11 @@ function vMovimientos(){
       <label class="f full">Notas<textarea id="m_notas" data-m="notas" placeholder="${t==='merma'?'Detalle: qué pasó, cómo se encontró, si se reclamó al proveedor':'Detalle adicional (opcional)'}">${esc(mf.notas)}</textarea></label>
     </div>
     ${t==='venta'?`<div class="fgrid"><label class="f">Descuento<span class="dgrp"><input type="number" id="m_desc" data-m="descValor" step="0.01" min="0" value="${esc(mf.descValor)}" inputmode="decimal" aria-label="Valor del descuento"><select id="m_desct" data-m="descTipo" aria-label="Tipo de descuento"><option value="$" ${mf.descTipo!=='%'?'selected':''}>$</option><option value="%" ${mf.descTipo==='%'?'selected':''}>%</option></select></span></label></div>
-    <details class="envio" ${num(mf.envio)||num(mf.envioCosto)?'open':''}><summary>Envío a domicilio</summary><div class="fgrid" style="margin-top:10px">
+    <details class="envio" ${num(mf.envio)||num(mf.envioCosto)||mf.guiaEnvio?'open':''}><summary>Envío a domicilio</summary><div class="fgrid" style="margin-top:10px">
       <label class="f">Cobro al cliente por envío ($)<input type="number" id="m_envio" data-m="envio" step="0.01" min="0" value="${esc(mf.envio)}" inputmode="decimal" placeholder="0"></label>
       <label class="f">Pago a repartidor externo ($)<input type="number" id="m_envc" data-m="envioCosto" step="0.01" min="0" value="${esc(mf.envioCosto)}" inputmode="decimal" placeholder="0 si lo lleva usted"></label>
       <label class="f full">Repartidor (opcional)<input type="text" id="m_envq" data-m="envioQuien" value="${esc(mf.envioQuien)}" list="dlRep" placeholder="Ej. motorizado, Servientrega"><datalist id="dlRep">${soloProvs().map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist></label>
+      <label class="f full">N.º de guía (Servientrega u otra empresa)<input type="text" id="m_guiaEnv" data-m="guiaEnvio" value="${esc(mf.guiaEnvio||'')}" maxlength="40" autocomplete="off" placeholder="Opcional. Puede ponerlo después, editando la venta"></label>
     </div></details>`:''}
     ${t==='compra'?`<div class="fgrid"><label class="f full">¿Ya llegó la mercadería?<select id="m_recep" data-m="recepcion"><option value="recibido" ${mf.recepcion==='recibido'?'selected':''}>Sí, ya está en la tienda (sumar al inventario)</option>${ETAPAS.map(e=>`<option value="${e[0]}" ${mf.recepcion===e[0]?'selected':''}>No, pendiente de recepción · ${e[1]}</option>`).join('')}</select></label>
       ${mf.recepcion!=='recibido'?`<label class="f">Llegada estimada<input type="date" id="m_eta" data-m="eta" value="${esc(mf.eta)}"></label><label class="f">Guía / tracking<input type="text" id="m_guia" data-m="guia" value="${esc(mf.guia)}" placeholder="Opcional"></label><p class="muted" style="margin:0;font-size:12.5px;grid-column:1/-1">El pago sale de la caja ahora, pero los productos se suman al inventario solo cuando los reciba en Inventario › Pendiente de recepción.</p>`:''}</div>`:''}
@@ -1564,7 +1594,7 @@ async function saveMov(){
     rec.historialEtapas=[...(prev?.historialEtapas||[])];if(!prev||prev.etapa!==rec.etapa)rec.historialEtapas.push({etapa:rec.etapa,fecha:today()});
     if(!pend)rec.recibidoEn=prev?.recibidoEn||(prev?.pendiente?today():mf.fecha);if(prev?.notaRecepcion)rec.notaRecepcion=prev.notaRecepcion}
   if(mf.tipo==='merma'){rec.motivo=mf.motivo||'Otro';rec.metodo='';rec.cuenta='ninguna'}
-  if(mf.tipo==='venta'){const tc=mf.cliTipo||'cf';Object.assign(rec,{cliTipo:tc,cliId:tc==='cf'?'':mf.cliId.trim(),cliente:tc==='cf'?'':mf.cliente.trim(),cliCorreo:tc==='cf'?'':(mf.cliCorreo||'').trim(),cliTel:tc==='cf'?'':(mf.cliTel||'').trim(),cliDir:tc==='cf'?'':(mf.cliDir||'').trim(),tarjeta:mf.tarjeta||'credito',formaPago:fpSri(mf.metodo,mf.tarjeta)});rec.sriNumero=(mf.sriNumero||'').trim();if(prev?.pdfSri)Object.assign(rec,{pdfSri:prev.pdfSri,pdfNombre:prev.pdfNombre,pdfBytes:prev.pdfBytes,pdfSubido:prev.pdfSubido})}
+  if(mf.tipo==='venta'){const tc=mf.cliTipo||'cf';Object.assign(rec,{cliTipo:tc,cliId:tc==='cf'?'':mf.cliId.trim(),cliente:tc==='cf'?'':mf.cliente.trim(),cliCorreo:tc==='cf'?'':(mf.cliCorreo||'').trim(),cliTel:tc==='cf'?'':(mf.cliTel||'').trim(),cliDir:tc==='cf'?'':(mf.cliDir||'').trim(),tarjeta:mf.tarjeta||'credito',formaPago:fpSri(mf.metodo,mf.tarjeta)});if(prev?.sriNumero)rec.sriNumero=prev.sriNumero;rec.guiaEnvio=(mf.guiaEnvio||'').trim().slice(0,40);if(Array.isArray(prev?.adjuntos)&&prev.adjuntos.length)rec.adjuntos=prev.adjuntos;if(prev?.pdfSri)Object.assign(rec,{pdfSri:prev.pdfSri,pdfNombre:prev.pdfNombre,pdfBytes:prev.pdfBytes,pdfSubido:prev.pdfSubido})}
   const nuevos=[];
   if(conProductos(mf.tipo)){
     const items=[];
@@ -1626,6 +1656,7 @@ async function saveMov(){
 async function delMov(m){
   try{await removeDoc('movimientos',m.id);await applyDeltas(invDeltas(m,-1,{}));if(m.envioMovId&&byId('movimientos',m.envioMovId))await removeDoc('movimientos',m.envioMovId);if(m.transpMovId&&byId('movimientos',m.transpMovId))await removeDoc('movimientos',m.transpMovId)}catch(e){return}
   if(m.pdfSri&&AS){try{await AS.delete(m.pdfSri)}catch(_){}}
+  if(AS&&Array.isArray(m.adjuntos))for(const a of m.adjuntos){try{await AS.delete(a.id)}catch(_){}}
   if(mf.id===m.id)mf=blankMov();toast('Movimiento eliminado');
 }
 
@@ -1970,7 +2001,7 @@ let tt;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clea
 const byId=(c,id)=>S[c].find(x=>x.id===id);
 const ACT_PERM={addEmp:'col_gest',editEmp:'col_gest',bono:'col_gest',penal:'col_gest',delEmp:'col_gest',delAdj:'col_gest',inhabilitar:'col_gest',reactivar:'col_gest',addSocio:'col_gest',editSocio:'col_gest',pagarSocio:'col_gest',pagarSueldo:'col_gest',addProv:'col_gest',editProv:'col_gest',tareaDel:'col_gest',verSalida:'col_ver',tipoCol:'col_ver',compraProv:'mov_compra',
  addProd:'inv_edit',editProd:'inv_edit',delProd:'inv_edit',inc:'inv_edit',dec:'inv_edit',quitarFoto:'inv_edit',fotoPrincipal:'inv_edit',precioCfg:'inv_edit',usarSug:'inv_edit',recibir:'inv_recep',nuevaCompraPend:'mov_compra',
- clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
+ clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',adjQuitar:'arch_edit',adjQuitarNo:'arch_edit',adjQuitarSi:'arch_edit',copiarGuia:'hist_ver',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
  detMov:'hist_ver',editMov:'mov_edit',delMov:'mov_edit',cobro:'mov_edit',
  cajaSel:'caja_ver',cajaMas:'caja_ver',verTr:'caja_ver',cajaCfg:'caja_gest',traspaso:'caja_gest',acreditar:'caja_gest',arqueo:'caja_gest',arqAjuste:'caja_gest',delTr:'caja_gest',
  per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',usoQuitar:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
@@ -2026,7 +2057,7 @@ document.addEventListener('click',async e=>{
     case'factura':{const m=byId('movimientos',id);if(m)showFactura(m);break}
     case'hTipo':UI.hTipo=v;render();break;
     case'detMov':{const m=byId('movimientos',id);if(m)showMov(m);break}
-    case'editMov':{const m=byId('movimientos',id);if(!m)break;closeDlg();const its=itemsOf(m);mf={...blankMov(m.tipo),id:m.id,tipo:m.tipo,fecha:m.fecha,concepto:m.concepto||'',cantidad:String(m.cantidad??1),precioUnit:String(m.precioUnit??''),cliente:m.cliente||'',cliTipo:m.cliTipo||'cf',cliId:m.cliId||'',cliCorreo:m.cliCorreo||'',cliTel:m.cliTel||'',cliDir:m.cliDir||'',tarjeta:m.tarjeta||'credito',proveedor:m.proveedor||'',documento:m.documento||'',docExterno:m.docExterno||'',sriNumero:m.sriNumero||'',metodo:m.metodo||'Efectivo',cuenta:cuentaMov(m),envio:num(m.envio)?String(num(m.envio)):'',envioCosto:num(m.envioCosto)?String(num(m.envioCosto)):'',envioQuien:m.envioQuien||'',transp:num(m.transporte)?String(num(m.transporte)):'',transpPago:m.transpPago||'estimado',recepcion:m.pendiente?(m.etapa||'pagado'):'recibido',eta:m.eta||'',guia:m.guia||'',motivo:m.motivo||MOTIVOS[0],catEgreso:m.categoria||'Otro egreso',dueno:m.dueno||'',descValor:String(m.descValor??0),descTipo:m.descTipo||'$',notas:m.notas||'',
+    case'editMov':{const m=byId('movimientos',id);if(!m)break;closeDlg();const its=itemsOf(m);mf={...blankMov(m.tipo),id:m.id,tipo:m.tipo,fecha:m.fecha,concepto:m.concepto||'',cantidad:String(m.cantidad??1),precioUnit:String(m.precioUnit??''),cliente:m.cliente||'',cliTipo:m.cliTipo||'cf',cliId:m.cliId||'',cliCorreo:m.cliCorreo||'',cliTel:m.cliTel||'',cliDir:m.cliDir||'',tarjeta:m.tarjeta||'credito',proveedor:m.proveedor||'',documento:m.documento||'',docExterno:m.docExterno||'',sriNumero:m.sriNumero||'',metodo:m.metodo||'Efectivo',cuenta:cuentaMov(m),envio:num(m.envio)?String(num(m.envio)):'',envioCosto:num(m.envioCosto)?String(num(m.envioCosto)):'',envioQuien:m.envioQuien||'',guiaEnvio:m.guiaEnvio||'',transp:num(m.transporte)?String(num(m.transporte)):'',transpPago:m.transpPago||'estimado',recepcion:m.pendiente?(m.etapa||'pagado'):'recibido',eta:m.eta||'',guia:m.guia||'',motivo:m.motivo||MOTIVOS[0],catEgreso:m.categoria||'Otro egreso',dueno:m.dueno||'',descValor:String(m.descValor??0),descTipo:m.descTipo||'$',notas:m.notas||'',
       items:its.length?its.map(i=>({productoId:i.productoId&&S.productos.some(p=>p.id===i.productoId)?i.productoId:'',productoLibre:i.productoId&&S.productos.some(p=>p.id===i.productoId)?'':(i.productoNombre||''),cantidad:String(num(i.cantidad)),precioUnit:String(num(i.precioUnit)),afecta:i.productoId?!!i.afecta:true})):[blankItem()]};go('movimientos');window.scrollTo(0,0);break}
     case'delMov':{const m=byId('movimientos',id);openConfirm('Eliminar movimiento',`Se eliminará ${TIPOS[m.tipo].l.toLowerCase()} del ${fDate(m.fecha)} por ${money(m.total)}.${m.afecta?' El inventario se ajustará de vuelta.':''}${m.ajusteId?' El bono seguirá en la ficha del empleado, pero ya no contará en el balance.':''}`,'Eliminar',()=>delMov(m));break}
     case'mTipo':mf.tipo=v;mf.items.forEach(it=>{const p=S.productos.find(x=>x.id===it.productoId);if(p)it.precioUnit=String(v==='venta'?num(p.precio):num(p.costo))});render();break;
@@ -2080,6 +2111,10 @@ document.addEventListener('click',async e=>{
     case'catDoc':UI.catDoc=v;render();break;
     case'delDoc':{const d=byId('documentos',id);if(!d)break;openConfirm('Borrar documento',`Se borrará "${d.nombre}" junto con su archivo. No se puede deshacer.`,'Borrar documento',async()=>{await removeDoc('documentos',id);if(d.archivo&&AS){try{await AS.delete(d.archivo)}catch(_){}}toast('Documento borrado')});break}
     case'sriQuitar':sriConfirm=id;showFactura(byId('movimientos',id));break;
+    case'adjQuitar':adjConfirm=id+':'+v;showFactura(byId('movimientos',id));break;
+    case'adjQuitarNo':adjConfirm='';showFactura(byId('movimientos',id));break;
+    case'adjQuitarSi':quitarAdjunto(id,+v);break;
+    case'copiarGuia':try{await navigator.clipboard.writeText(v);toast('Guía copiada')}catch(_){toast('Selecciónela y cópiela')}break;
     case'sriQuitarNo':sriConfirm='';showFactura(byId('movimientos',id));break;
     case'sriQuitarSi':quitarSri(id);break;
     case'clearEj':openConfirm('Borrar datos de ejemplo','Se borrarán solo los registros de ejemplo. Lo que tú hayas añadido se queda.','Borrar ejemplos',async()=>{for(const c of COLS)for(const x of S[c].filter(x=>x.ejemplo))await removeDoc(c,x.id);toast('Ejemplos borrados')});break;
