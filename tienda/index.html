@@ -126,6 +126,43 @@ section.blk{position:relative;padding-block:80px}
 .que .num{position:absolute;right:18px;top:12px;font:400 54px/1 var(--f-tit);color:rgba(75,83,32,.12)}
 @media (max-width:860px){.que{grid-template-columns:1fr}.que .item:nth-child(2){margin-top:0}}
 
+/* ===== Usos ===== */
+.usos{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto;gap:18px}
+.uso{position:relative;overflow:hidden;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:10px;min-height:220px;transition:transform .3s,box-shadow .3s}
+.uso:hover{transform:translateY(-5px);box-shadow:var(--sombra)}
+.uso h3{font-size:30px;line-height:1.05}
+.uso p{margin:0;font-size:15px;max-width:46ch}
+.uso .chips-uso{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.uso .chips-uso span{font:700 12px var(--f);padding:6px 10px;border-radius:999px}
+.uso .big-ic{position:absolute;right:-26px;bottom:-26px;width:190px;height:190px;opacity:.13;transition:transform .6s}
+.uso:hover .big-ic{transform:rotate(-12deg) scale(1.08)}
+.uso .mini-ic{width:54px;height:54px;display:grid;place-items:center;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.uso .mini-ic svg{width:26px;height:26px}
+.uso.a{grid-row:span 2;background:linear-gradient(160deg,#2C3122,#1B1E14);color:#E6DFC6;border-radius:24px 24px 24px 90px}
+.uso.a::before{content:"";position:absolute;inset:0;background:var(--topo);background-size:420px;opacity:.12;pointer-events:none}
+.uso.a h3{color:var(--arena);font-size:clamp(32px,4vw,44px)}
+.uso.a .mini-ic{background:var(--naranja);color:#1B1E14}
+.uso.a .chips-uso span{background:rgba(216,201,155,.12);color:var(--arena)}
+.uso.a .big-ic{color:var(--arena);width:260px;height:260px}
+.uso.b{background:var(--oliva);color:#EDE6CC}
+.uso.b::after{content:"";position:absolute;inset:0;background:var(--rayas);pointer-events:none}
+.uso.b h3{color:#fff}.uso.b .mini-ic{background:var(--arena);color:var(--oliva)}
+.uso.b .chips-uso span{background:rgba(0,0,0,.18);color:#fff}.uso.b .big-ic{color:#fff}
+.uso.c{background:var(--papel);color:var(--tinta);border:2px solid var(--linea);border-radius:24px 90px 24px 24px}
+.uso.c h3{color:var(--oscuro)}.uso.c p{color:var(--suave)}.uso.c .mini-ic{background:var(--oscuro);color:var(--arena)}
+.uso.c .chips-uso span{background:var(--crema);color:var(--oliva)}.uso.c .big-ic{color:var(--oliva)}
+.uso>*{position:relative;z-index:1}.uso .big-ic{position:absolute;z-index:0}
+.legal{position:relative;overflow:hidden;margin-top:22px;border-radius:24px;background:linear-gradient(120deg,#E07B24,#F29B4B);color:#1B1E14;padding:26px 28px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.legal::before{content:"";position:absolute;inset:0;background:var(--hexes);opacity:.14;filter:invert(1);pointer-events:none}
+.legal>*{position:relative}
+.legal .escudo{width:84px;height:84px;display:grid;place-items:center;background:#1B1E14;color:var(--arena);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.legal .escudo svg{width:40px;height:40px}
+.legal h3{font-size:clamp(26px,3.2vw,36px);color:#1B1E14;margin-bottom:6px}
+.legal p{margin:0;font-size:15px;color:#2A2410;max-width:70ch}
+.legal small{display:block;margin-top:8px;font-size:12.5px;color:#3D3418}
+.legal .btn{background:#1B1E14;color:var(--arena)}
+@media (max-width:860px){.usos{grid-template-columns:1fr}.uso.a{grid-row:auto}.legal{grid-template-columns:1fr;text-align:left}.legal .escudo{width:64px;height:64px}}
+
 /* ===== Catálogo ===== */
 .catalogo{background:var(--crema);clip-path:polygon(0 40px,100% 0,100% calc(100% - 40px),0 100%);padding-block:110px!important}
 .catalogo::before{content:"";position:absolute;inset:0;background:var(--topo);background-size:640px;opacity:.06;filter:invert(1);pointer-events:none}
@@ -325,7 +362,7 @@ footer img{height:30px;opacity:.8}
   <div class="wrap">
     <a href="#inicio" aria-label="Airsoft.ec Importaciones, inicio"><img class="logo" src="../marca/logo-horizontal-claro.svg" alt="Airsoft.ec Importaciones" width="196" height="63"></a>
     <nav id="menu" aria-label="Secciones">
-      <a href="#que">Airsoft</a><a href="#catalogo">Catálogo</a><a href="#comprar">Envíos</a><a href="#preguntas">Preguntas</a><a href="#resenas">Reseñas</a><a href="#contacto">Contacto</a>
+      <a href="#que">Airsoft</a><a href="#usos">Usos</a><a href="#catalogo">Catálogo</a><a href="#comprar">Envíos</a><a href="#preguntas">Preguntas</a><a href="#resenas">Reseñas</a><a href="#contacto">Contacto</a>
     </nav>
     <a class="btn wa" data-wa="Hola, quisiera información sobre sus productos." href="#contacto"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.6-.3z"/></svg>WhatsApp</a>
     <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -349,7 +386,7 @@ footer img{height:30px;opacity:.8}
       <img src="../marca/emblema.svg" alt="">
       <div class="tag t1"><i></i>Stock actualizado</div>
       <div class="tag t2">🚚 Servientrega</div>
-      <div class="tag t3">⭐ Garantía</div>
+      <div class="tag t3">🛡️ Sin permiso de armas</div>
     </div>
   </div>
   <svg class="montanas" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 110V78l90-26 70 18 110-56 80 40 60-22 120 52 90-60 50 18 110-38 100 54 80-20 120 46 70-26 90 30 110-40 90 28v62z"/><path fill="currentColor" opacity=".45" d="M0 110V60l120-28 80 30 140-50 120 60 140-44 120 40 160-56 120 48 140-30 120 34 160-40v86z"/></svg>
@@ -367,6 +404,42 @@ footer img{height:30px;opacity:.8}
       <div class="item rv"><span class="num">01</span><div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M13 20a4 4 0 0 1 8.5-1.5"/></svg></div><h3>Un deporte en equipo</h3><p>Dos o más equipos cumplen misiones en un campo de juego. Gana la estrategia, no la fuerza.</p></div>
       <div class="item rv d1"><span class="num">02</span><div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3"/></svg></div><h3>Bolitas plásticas de 6 mm</h3><p>Las réplicas disparan BBs de plástico con aire, gas o un motor eléctrico. <b>No son armas de fuego.</b></p></div>
       <div class="item rv d2"><span class="num">03</span><div class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10c0-2 1.5-3 3-3h14c1.5 0 3 1 3 3v2c0 2.5-2 4-4 4-1.8 0-2.6-1.5-3.5-3h-5c-.9 1.5-1.7 3-3.5 3-2 0-4-1.5-4-4z"/></svg></div><h3>Siempre con protección</h3><p>Gafas o máscara en todo momento y reglas de juego limpio. Así es seguro y divertido.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="usos" style="padding-top:20px">
+  <div class="wrap">
+    <div class="blk-h rv"><div><div class="eyebrow">Más que un juego</div><h2>Una réplica, muchos usos</h2><p>El airsoft es la puerta de entrada, pero nuestras réplicas también sirven para entrenar y para coleccionar.</p></div></div>
+    <div class="usos">
+      <article class="uso a rv">
+        <div class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M13 20a4 4 0 0 1 8.5-1.5"/></svg></div>
+        <h3>Deporte y partidas en equipo</h3>
+        <p>Misiones, estrategia y adrenalina con amigos en campos de juego. Un deporte que se juega con protección y reglas de juego limpio.</p>
+        <div class="chips-uso"><span>Partidas de fin de semana</span><span>Torneos</span><span>Clubes</span></div>
+        <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+      </article>
+      <article class="uso b rv d1">
+        <div class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></div>
+        <h3>Práctica y entrenamiento de tiro</h3>
+        <p>Mejore puntería, manejo y reacción sin munición real. Útil para clubes de tiro, entrenamiento táctico y equipos de seguridad.</p>
+        <div class="chips-uso"><span>Precisión</span><span>Manejo seguro</span><span>Simulación táctica</span></div>
+        <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </article>
+      <article class="uso c rv d2">
+        <div class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></div>
+        <h3>Colección y exhibición</h3>
+        <p>Réplicas fieles a modelos reconocidos, en metal y con gran nivel de detalle. Ideales para exhibir o completar su colección.</p>
+        <div class="chips-uso"><span>Modelos icónicos</span><span>Detalle realista</span><span>Exhibición</span></div>
+        <svg class="big-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
+      </article>
+    </div>
+    <div class="legal rv">
+      <div class="escudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><h3>No necesita permiso de armas</h3>
+        <p>En Ecuador, las réplicas de airsoft <b>no requieren permiso de tenencia ni de porte de armas</b>: el reglamento vigente establece que no están sujetas al control del Comando Conjunto de las Fuerzas Armadas, porque son instrumentos de uso lúdico y recreativo. Compra con tranquilidad y con factura.</p>
+        <small>Base legal: Reglamento que regula, controla y registra explosivos, municiones y tipos de armas, art. 41 (Registro Oficial, Suplemento N.º 76, 8 de julio de 2025). Recomendación: transpórtela siempre en su estuche y no la exhiba en espacios públicos.</small></div>
+      <a class="btn" data-wa="Hola, tengo una consulta sobre los requisitos para comprar una réplica." href="#contacto">Consultar</a>
     </div>
   </div>
 </section>
@@ -419,6 +492,7 @@ footer img{height:30px;opacity:.8}
       <div class="faq">
         <details class="rv"><summary>¿Qué es el airsoft?</summary><p>Es un deporte de simulación en el que dos o más equipos cumplen misiones en un campo de juego. Se usan réplicas que disparan bolitas plásticas de 6 mm (BBs) y siempre con protección para los ojos.</p></details>
         <details class="rv"><summary>¿Las réplicas son armas de fuego?</summary><p>No. Las réplicas de airsoft no usan pólvora ni munición real: disparan bolitas plásticas de 6 mm impulsadas por aire, gas o un motor eléctrico. Igual deben usarse con responsabilidad, en lugares adecuados y con protección.</p></details>
+        <details class="rv"><summary>¿Necesito permiso de armas para comprar?</summary><p>No. Según el reglamento vigente (art. 41, Registro Oficial Suplemento N.º 76 del 8 de julio de 2025), las réplicas de airsoft no están sujetas al control del Comando Conjunto de las Fuerzas Armadas, por ser de uso lúdico y recreativo. No necesita permiso de tenencia ni de porte.</p></details>
         <details class="rv"><summary>¿Qué necesito para comprar?</summary><p>Vendemos solo a mayores de edad, presentando su cédula. Para su factura le pediremos sus datos (cédula o RUC y correo). Si tiene dudas sobre el uso o el transporte de su réplica, le orientamos por WhatsApp.</p></details>
         <details class="rv"><summary>¿Hacen envíos a mi ciudad?</summary><p>Sí, enviamos a todo Ecuador por Servientrega. En Quito también podemos entregar en persona, según disponibilidad. Le confirmamos el costo y el tiempo de entrega antes de que pague.</p></details>
         <details class="rv"><summary>¿Los precios incluyen IVA?</summary><p>Sí, todos los precios de la página incluyen IVA. Cada compra lleva su factura electrónica.</p></details>
@@ -558,7 +632,7 @@ let IO=null;
 function observar(){if(!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));return}
   IO=IO||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');IO.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
   document.querySelectorAll('.rv:not(.in)').forEach(e=>IO.observe(e))}
-const secs=['que','catalogo','comprar','preguntas','resenas','contacto'];
+const secs=['que','usos','catalogo','comprar','preguntas','resenas','contacto'];
 function menuActivo(){const y=scrollY+120;let act='';secs.forEach(id=>{const s=document.getElementById(id);if(s&&s.offsetTop<=y)act=id});
   document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('activo',a.getAttribute('href')==='#'+act));$('#cab').classList.toggle('sombra',scrollY>10)}
 addEventListener('scroll',menuActivo,{passive:true});
