@@ -805,7 +805,7 @@ const WEB_FIELDS=[
   {k:'facebook',l:'Facebook (enlace)',ph:'https://facebook.com/…'},
   {k:'tiktok',l:'TikTok (enlace)',ph:'https://tiktok.com/@…'},
   {k:'googleResenas',l:'Enlace a sus reseñas de Google',ph:'https://g.page/…'}];
-const webUrl=()=>{try{return new URL('tienda/',location.href.split('#')[0]).href}catch(_){return'tienda/'}};
+const webUrl=()=>'https://antonioencaladaadmin-bit.github.io/airsoft-ec/';
 const estrellas=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function vWeb(){
   if(!SBM)return head(8,'Página web')+emptyState('Disponible en la app','La página web se maneja desde la app instalada (Centro de Mando en GitHub), no desde esta maqueta.');
