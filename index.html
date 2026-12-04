@@ -1265,7 +1265,7 @@ function archFacturas(){
   const vs=ventas();
   const prods=[...new Set(vs.flatMap(v=>itemsOf(v).map(i=>i.productoNombre)).filter(Boolean))].sort();
   const q=UI.fCli.toLowerCase();
-  const list=vs.filter(v=>(!UI.fDesde||v.fecha>=UI.fDesde)&&(!UI.fHasta||v.fecha<=UI.fHasta)&&(!UI.fProd||itemsOf(v).some(i=>i.productoNombre===UI.fProd))&&(!UI.fMet||(v.metodo||'')===UI.fMet)&&(!q||[(v.cliente||''),(v.documento||''),(v.sriNumero||''),(v.guiaEnvio||'')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fecha+b.documento).localeCompare(a.fecha+a.documento));
+  const list=vs.filter(v=>(!UI.fDesde||v.fecha>=UI.fDesde)&&(!UI.fHasta||v.fecha<=UI.fHasta)&&(!UI.fProd||itemsOf(v).some(i=>i.productoNombre===UI.fProd))&&(!UI.fMet||(v.metodo||'')===UI.fMet)&&(!q||[(v.cliente||''),(v.documento||''),(v.sriNumero||''),(v.guiaEnvio||''),itemsOf(v).map(i=>i.series||'').join(' ')].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fecha+b.documento).localeCompare(a.fecha+a.documento));
   const cli={};list.forEach(v=>{const k=(v.cliente||'Consumidor final').trim();cli[k]=cli[k]||{n:0,t:0,u:''};cli[k].n++;cli[k].t+=num(v.total);if(v.fecha>cli[k].u)cli[k].u=v.fecha});
   const cl=Object.entries(cli).sort((a,b)=>b[1].t-a[1].t);
   const filt=UI.fDesde||UI.fHasta||UI.fProd||UI.fCli||UI.fMet;
@@ -1274,7 +1274,7 @@ function archFacturas(){
     <label class="f">Hasta<input type="date" id="fHasta" data-live="1" value="${esc(UI.fHasta)}"></label>
     <label class="f">Producto<select id="fProd" data-live="1"><option value="">Todos</option>${prods.map(p=>`<option ${p===UI.fProd?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
     <label class="f">Método de pago${metSelect('fMet',UI.fMet)}</label>
-    <label class="f">Cliente o N.º de venta/SRI<input type="search" id="fCli" data-live="1" value="${esc(UI.fCli)}" placeholder="Buscar"></label>
+    <label class="f">Cliente, N.º de venta, de serie o guía<input type="search" id="fCli" data-live="1" value="${esc(UI.fCli)}" placeholder="Buscar"></label>
   </div>${filt?`<div class="bar" style="margin-top:10px"><span class="muted" style="font-size:13px">${list.length} venta(s) · ${money(sum(list,'total'))}</span><button class="btn sm ghost" data-act="clearF">Limpiar filtros</button></div>`:''}</div>
   ${!vs.length?(loadingNote()||emptyState('Todavía no hay ventas','Cada venta que registres en Movimientos aparece aquí con su número automático (V 0000001, V 0000002…).','<a class="btn primary" href="#movimientos">Registrar una venta</a>')):
    !list.length?emptyState('Sin resultados','Ninguna venta coincide con esos filtros.'):
@@ -1292,9 +1292,9 @@ function showFactura(v){
     const its=[...(itemsOf(v).length?itemsOf(v):[{productoNombre:v.concepto,cantidad:1,precioUnit:v.total}])];
     const env=num(v.envio),sub=r2(v.subtotal!=null?num(v.subtotal):num(v.total)-env),tot=num(v.total),gr=r2(tot-env);
     const envRow=env?`<div><span>Envío a domicilio (IVA 0%)</span><b>+${money(env)}</b></div>`:'';
-    if(!ip)return `<div class="tbl"><table><thead><tr><th>Detalle</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Total</th></tr></thead><tbody>${its.map(i=>`<tr><td>${esc(i.productoNombre||'Producto')}</td><td class="n">${num(i.cantidad)}</td><td class="n">${money(i.precioUnit)}</td><td class="n">${money(num(i.cantidad)*num(i.precioUnit))}</td></tr>`).join('')}</tbody></table></div>${num(v.descuento)||env?`<div class="breakdown" style="padding:0"><div><span>Productos</span><b>${money(sub)}</b></div>${num(v.descuento)?`<div><span>Descuento</span><b class="neg">−${money(v.descuento)}</b></div>`:''}${envRow}</div>`:''}`;
+    if(!ip)return `<div class="tbl"><table><thead><tr><th>Detalle</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Total</th></tr></thead><tbody>${its.map(i=>`<tr><td>${esc(i.productoNombre||'Producto')}${i.series?`<br><small class="mono muted">N.º de serie: ${esc(i.series)}</small>`:''}</td><td class="n">${num(i.cantidad)}</td><td class="n">${money(i.precioUnit)}</td><td class="n">${money(num(i.cantidad)*num(i.precioUnit))}</td></tr>`).join('')}</tbody></table></div>${num(v.descuento)||env?`<div class="breakdown" style="padding:0"><div><span>Productos</span><b>${money(sub)}</b></div>${num(v.descuento)?`<div><span>Descuento</span><b class="neg">−${money(v.descuento)}</b></div>`:''}${envRow}</div>`:''}`;
     const ds=desglose(its.map(i=>({...i,tasa:i.ivaTasa!==undefined?num(i.ivaTasa):ip})),num(v.descuento));
-    return `<div class="tbl"><table><thead><tr><th>Código</th><th>Detalle</th><th class="n">Cant.</th><th class="n">P. unit. sin IVA</th><th class="n">Desc.</th><th class="n">Total sin IVA</th><th class="n">IVA</th></tr></thead><tbody>${ds.lines.map(i=>`<tr><td class="mono">${esc(i.codigo||codigoDe(S.productos.find(x=>x.id===i.productoId))||'—')}</td><td>${esc(i.productoNombre||'Producto')}</td><td class="n">${num(i.cantidad)}</td><td class="n">${money4(i.precioSinIva)}</td><td class="n">${i.descSinIva?money(i.descSinIva):'—'}</td><td class="n">${money(i.baseImponible)}</td><td class="n">${i.tasa}%</td></tr>`).join('')}</tbody></table></div>
+    return `<div class="tbl"><table><thead><tr><th>Código</th><th>Detalle</th><th class="n">Cant.</th><th class="n">P. unit. sin IVA</th><th class="n">Desc.</th><th class="n">Total sin IVA</th><th class="n">IVA</th></tr></thead><tbody>${ds.lines.map(i=>`<tr><td class="mono">${esc(i.codigo||codigoDe(S.productos.find(x=>x.id===i.productoId))||'—')}</td><td>${esc(i.productoNombre||'Producto')}${i.series?`<br><small class="mono muted">N.º de serie: ${esc(i.series)}</small>`:''}</td><td class="n">${num(i.cantidad)}</td><td class="n">${money4(i.precioSinIva)}</td><td class="n">${i.descSinIva?money(i.descSinIva):'—'}</td><td class="n">${money(i.baseImponible)}</td><td class="n">${i.tasa}%</td></tr>`).join('')}</tbody></table></div>
     <div class="breakdown" style="padding:0"><div><span>Subtotal sin impuestos</span><b>${money(ds.sinIva)}</b></div>${ds.descSin?`<div><span>Total descuento${v.descTipo==='%'?' ('+num(v.descValor)+'%)':''}</span><b class="neg">−${money(ds.descSin)}</b></div>`:''}${Object.keys(ds.grupos).sort((a,b)=>b-a).map(t=>`<div class="${+t?'strong':''}"><span>Subtotal IVA ${t}%</span><b>${money(ds.grupos[t].base)}</b></div>`).join('')}<div><span>IVA ${ip}%</span><b>${money(ds.iva)}</b></div>${envRow}</div>`})()}
   <div class="totalbox"><span>Total</span><b>${money(v.total)}</b></div>${v.notas?`<p class="muted" style="margin:0;font-size:13px">${esc(v.notas)}</p>`:''}<p class="muted" style="margin:0;font-size:12px">Registro interno del negocio. No es una factura válida ante el SRI.</p></div>
  ${guiaBlock(v)}${sriBlock(v)}${adjBlock(v)}
@@ -1370,19 +1370,19 @@ function vHistorial(){
   const all=[...S.movimientos].filter(m=>!soloV||m.tipo==='venta').sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
   const meses=[...new Set(all.map(m=>ym(m.fecha)))].filter(Boolean);
   const q=UI.hQ.toLowerCase();
-  const list=all.filter(m=>(!UI.hTipo||m.tipo===UI.hTipo)&&(!UI.hMes||ym(m.fecha)===UI.hMes)&&(!UI.hMet||(m.metodo||'')===UI.hMet)&&(!q||[m.concepto,itemsTxt(m),m.cliente,m.proveedor,m.documento,m.sriNumero,m.guiaEnvio,m.docExterno].join(' ').toLowerCase().includes(q)));
+  const list=all.filter(m=>(!UI.hTipo||m.tipo===UI.hTipo)&&(!UI.hMes||ym(m.fecha)===UI.hMes)&&(!UI.hMet||(m.metodo||'')===UI.hMet)&&(!q||[m.concepto,itemsTxt(m),m.cliente,m.proveedor,m.documento,m.sriNumero,m.guiaEnvio,m.docExterno,itemsOf(m).map(i=>i.series||'').join(' ')].join(' ').toLowerCase().includes(q)));
   const inc=sum(list.filter(m=>TIPOS[m.tipo]?.s>0),'total'),out=sum(list.filter(m=>TIPOS[m.tipo]?.s<0),'total');
   let grp='',lastD='';
   list.forEach(m=>{if(m.fecha!==lastD){lastD=m.fecha;grp+=`<div class="day">${fDate(m.fecha)}</div>`}
     grp+=`<button class="row" data-act="detMov" data-id="${m.id}"><span class="tag ${m.tipo}">${TIPOS[m.tipo]?.l||m.tipo}</span><span class="main-t">${TIPOS[m.tipo]?.l} · ${fDate(m.fecha)} · ${money(m.total)}${m.pdfSri?' <span class="tag sri-ok">PDF SRI</span>':''}${m.pendiente?' <span class="tag low">Por recibir</span>':''}<small>${m.documento?`<span class="mono">${esc(m.documento)}</span> · `:''}${esc(m.concepto||m.productoNombre||'')}${m.cliente?' · '+esc(m.cliente):''}${m.proveedor?' · '+esc(m.proveedor):''}</small></span><span class="amt ${TIPOS[m.tipo]?.s>0?'pos':'neg'}">${TIPOS[m.tipo]?.s>0?'+':'−'}${money(m.total)}</span></button>`});
   if(soloV){const mias=list.filter(m=>m.creadoPor===actorId()).length;
     return head(4,'Historial de ventas','<a class="btn primary" href="#movimientos">＋ Nueva venta</a>')+`<div class="kpis"><div class="kpi"><span>Ventas</span><b>${list.length}</b></div><div class="kpi"><span>Registradas por usted</span><b>${mias}</b></div></div>
-    <div class="bar"><input type="search" id="hQ" class="grow" data-live="1" placeholder="Buscar cliente, producto o N.º de venta" value="${esc(UI.hQ)}"><select id="hMes" data-live="1" style="width:auto"><option value="">Todos los meses</option>${meses.map(k=>`<option value="${k}" ${k===UI.hMes?'selected':''}>${ymLabel(k)}</option>`).join('')}</select></div>
+    <div class="bar"><input type="search" id="hQ" class="grow" data-live="1" placeholder="Buscar cliente, producto, N.º de venta o de serie" value="${esc(UI.hQ)}"><select id="hMes" data-live="1" style="width:auto"><option value="">Todos los meses</option>${meses.map(k=>`<option value="${k}" ${k===UI.hMes?'selected':''}>${ymLabel(k)}</option>`).join('')}</select></div>
     ${!all.length?(loadingNote()||emptyState('Sin ventas','Las ventas registradas aparecerán aquí.','<a class="btn primary" href="#movimientos">Registrar una venta</a>')):!list.length?emptyState('Sin resultados','No hay ventas con esos filtros.'):`<div class="list">${grp}</div>`}`}
   return head(4,'Historial de movimientos','<a class="btn primary" href="#movimientos">＋ Nuevo movimiento</a>')+
   `<div class="kpis"><div class="kpi"><span>Entradas</span><b class="pos">+${money(inc)}</b></div><div class="kpi"><span>Salidas</span><b class="neg">−${money(out)}</b></div><div class="kpi"><span>Neto</span><b class="${inc-out>=0?'pos':'neg'}">${money(inc-out)}</b></div><div class="kpi"><span>Movimientos</span><b>${list.length}</b></div></div>
   <div class="bar"><div class="chips">${[['','Todos'],['venta','Ventas'],['compra','Compras'],['gasto','Egresos'],['ingreso','Otros ingresos'],['merma','Pérdidas']].map(([k,l])=>`<button class="chip" aria-pressed="${UI.hTipo===k}" data-act="hTipo" data-v="${k}">${l}</button>`).join('')}</div></div>
-  <div class="bar"><input type="search" id="hQ" class="grow" data-live="1" placeholder="Buscar concepto, cliente, proveedor, N.º de venta o del SRI" value="${esc(UI.hQ)}"><select id="hMes" data-live="1" style="width:auto"><option value="">Todos los meses</option>${meses.map(k=>`<option value="${k}" ${k===UI.hMes?'selected':''}>${ymLabel(k)}</option>`).join('')}</select><span style="width:auto">${metSelect('hMet',UI.hMet)}</span></div>
+  <div class="bar"><input type="search" id="hQ" class="grow" data-live="1" placeholder="Buscar concepto, cliente, proveedor, N.º de venta, de serie o guía" value="${esc(UI.hQ)}"><select id="hMes" data-live="1" style="width:auto"><option value="">Todos los meses</option>${meses.map(k=>`<option value="${k}" ${k===UI.hMes?'selected':''}>${ymLabel(k)}</option>`).join('')}</select><span style="width:auto">${metSelect('hMet',UI.hMet)}</span></div>
   ${!all.length?(loadingNote()||emptyState('Sin movimientos','Las ventas, compras y egresos que registres aparecerán aquí en orden.','<a class="btn primary" href="#movimientos">Registrar el primero</a>')):!list.length?emptyState('Sin resultados','No hay movimientos con esos filtros.'):`<div class="list">${grp}</div>`}`;
 }
 function showMov(m){
@@ -1448,7 +1448,7 @@ function cliHtml(){const t=mf.cliTipo||'cf',chk=idCheck(t,mf.cliId),ids=[...new 
 /* ---------- 5. Movimientos ---------- */
 function nextFactura(){return nextDoc('venta')}
 const conProductos=t=>t==='venta'||t==='compra'||t==='merma';
-function blankItem(){return{productoId:'',productoLibre:'',cantidad:'1',precioUnit:'',afecta:true,clase:'producto'}}
+function blankItem(){return{productoId:'',productoLibre:'',cantidad:'1',precioUnit:'',afecta:true,clase:'producto',series:''}}
 function itemsOf(m){
   if(!m||!conProductos(m.tipo))return[];
   if(Array.isArray(m.items)&&m.items.length)return m.items;
@@ -1519,6 +1519,7 @@ function itemRow(it,i,t){
       <div class="sub"><span class="lbl">${ivaK()?'Total con IVA':'Subtotal'}</span><b class="mono" id="it_sub_${i}">${money(num(it.cantidad)*num(it.precioUnit))}</b><small id="it_sin_${i}">${itemSinIva(it)}</small></div>
     </div>
     ${p&&t!=='merma'?`<label class="chk" style="font-size:13px"><input type="checkbox" id="it_af_${i}" data-it="afecta" data-i="${i}" ${it.afecta?'checked':''}> ${t==='venta'?'Descontar del inventario':'Sumar al inventario'} (${num(p.cantidad)} ${esc(p.unidad||'')} ahora)</label>`:''}
+    ${t==='venta'?`<label class="f" style="font-size:13px">N.º de serie <span class="muted" style="font-weight:400">(opcional, solo réplicas; si son varias, sepárelas con comas)</span><input type="text" id="it_serie_${i}" data-it="series" data-i="${i}" value="${esc(it.series||'')}" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Ej. GG-2024-118734"></label>`:''}
     ${over?`<p class="warnline" style="margin:0">Ojo: vendes más de lo que hay en stock. Quedará en negativo.</p>`:''}
   </div>`;
 }
@@ -1605,7 +1606,7 @@ async function saveMov(){
       if(!nombre)return fail(`Elige o describe el producto ${n+1}.`);
       if(mf.tipo==='merma'&&!p)return fail(`Elija del inventario el producto ${n+1}.`);
       if(mf.tipo==='merma'?!(c>0):!(c*pu>0))return fail(`El producto ${n+1} (${nombre}) necesita cantidad y precio mayores a cero.`);
-      items.push({productoId:p?p.id:'',productoNombre:nombre,cantidad:c,precioUnit:pu,subtotal:Math.round(c*pu*100)/100,afecta:!!(p&&(mf.tipo==='merma'||it.afecta)),_clase:(!p&&mf.tipo==='compra')?(it.clase==='materia'?'materia':'producto'):''});
+      items.push({productoId:p?p.id:'',productoNombre:nombre,cantidad:c,precioUnit:pu,subtotal:Math.round(c*pu*100)/100,afecta:!!(p&&(mf.tipo==='merma'||it.afecta)),...(mf.tipo==='venta'&&String(it.series||'').trim()?{series:String(it.series).trim().replace(/\s+/g,' ').slice(0,200)}:{}),_clase:(!p&&mf.tipo==='compra')?(it.clase==='materia'?'materia':'producto'):''});
     }
     if(!items.length)return fail('Añade al menos un producto con cantidad y precio.');
     const fct=mf.tipo==='compra'&&num(mf.transp)>0?1+num(mf.transp)/items.reduce((a,i)=>a+i.subtotal,0):1;
@@ -2058,7 +2059,7 @@ document.addEventListener('click',async e=>{
     case'hTipo':UI.hTipo=v;render();break;
     case'detMov':{const m=byId('movimientos',id);if(m)showMov(m);break}
     case'editMov':{const m=byId('movimientos',id);if(!m)break;closeDlg();const its=itemsOf(m);mf={...blankMov(m.tipo),id:m.id,tipo:m.tipo,fecha:m.fecha,concepto:m.concepto||'',cantidad:String(m.cantidad??1),precioUnit:String(m.precioUnit??''),cliente:m.cliente||'',cliTipo:m.cliTipo||'cf',cliId:m.cliId||'',cliCorreo:m.cliCorreo||'',cliTel:m.cliTel||'',cliDir:m.cliDir||'',tarjeta:m.tarjeta||'credito',proveedor:m.proveedor||'',documento:m.documento||'',docExterno:m.docExterno||'',sriNumero:m.sriNumero||'',metodo:m.metodo||'Efectivo',cuenta:cuentaMov(m),envio:num(m.envio)?String(num(m.envio)):'',envioCosto:num(m.envioCosto)?String(num(m.envioCosto)):'',envioQuien:m.envioQuien||'',guiaEnvio:m.guiaEnvio||'',transp:num(m.transporte)?String(num(m.transporte)):'',transpPago:m.transpPago||'estimado',recepcion:m.pendiente?(m.etapa||'pagado'):'recibido',eta:m.eta||'',guia:m.guia||'',motivo:m.motivo||MOTIVOS[0],catEgreso:m.categoria||'Otro egreso',dueno:m.dueno||'',descValor:String(m.descValor??0),descTipo:m.descTipo||'$',notas:m.notas||'',
-      items:its.length?its.map(i=>({productoId:i.productoId&&S.productos.some(p=>p.id===i.productoId)?i.productoId:'',productoLibre:i.productoId&&S.productos.some(p=>p.id===i.productoId)?'':(i.productoNombre||''),cantidad:String(num(i.cantidad)),precioUnit:String(num(i.precioUnit)),afecta:i.productoId?!!i.afecta:true})):[blankItem()]};go('movimientos');window.scrollTo(0,0);break}
+      items:its.length?its.map(i=>({productoId:i.productoId&&S.productos.some(p=>p.id===i.productoId)?i.productoId:'',productoLibre:i.productoId&&S.productos.some(p=>p.id===i.productoId)?'':(i.productoNombre||''),cantidad:String(num(i.cantidad)),precioUnit:String(num(i.precioUnit)),afecta:i.productoId?!!i.afecta:true,series:i.series||''})):[blankItem()]};go('movimientos');window.scrollTo(0,0);break}
     case'delMov':{const m=byId('movimientos',id);openConfirm('Eliminar movimiento',`Se eliminará ${TIPOS[m.tipo].l.toLowerCase()} del ${fDate(m.fecha)} por ${money(m.total)}.${m.afecta?' El inventario se ajustará de vuelta.':''}${m.ajusteId?' El bono seguirá en la ficha del empleado, pero ya no contará en el balance.':''}`,'Eliminar',()=>delMov(m));break}
     case'mTipo':mf.tipo=v;mf.items.forEach(it=>{const p=S.productos.find(x=>x.id===it.productoId);if(p)it.precioUnit=String(v==='venta'?num(p.precio):num(p.costo))});render();break;
     case'addItem':mf.items.push(blankItem());render();setTimeout(()=>document.getElementById('it_prod_'+(mf.items.length-1))?.focus(),0);break;
