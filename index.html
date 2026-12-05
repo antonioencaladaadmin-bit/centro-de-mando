@@ -121,6 +121,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px}
 .sueldo{text-align:right}
 .sueldo span,.lbl{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .sueldo b{font-family:var(--f-mono);font-size:15px}
+.tarifa{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2)}
 .labores{margin:0;font-size:13.5px;overflow-wrap:anywhere;white-space:pre-line}
 .resp{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .resp summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-size:13px;font-weight:600}
@@ -1342,6 +1343,28 @@ function serieBlock(v){const its=itemsOf(v).filter(i=>i.series);if(!its.length)r
    ${its.map(i=>`<div class="file"><span class="ic">N.º</span><div style="flex:1;min-width:0"><b class="mono" style="overflow-wrap:anywhere">${esc(serieDesc(i))}</b><p>Cantidad: ${num(i.cantidad)}</p></div><button type="button" class="btn sm" data-act="copiarSerie" data-v="${esc(serieDesc(i))}">Copiar</button></div>`).join('')}
    ${!v.pdfSri?'<p class="muted" style="margin:6px 0 0;font-size:12.5px">Cuando suba el PDF de la factura, revise que el número de serie aparezca en ella.</p>':''}</div>`}
 
+/* ---------- Tarifas de Servientrega (PDF de referencia) ---------- */
+const TAR_PATH='tar/servientrega.pdf';let TAR={listo:false,cargando:false,existe:false,fecha:null,busy:false};
+function puedeTarifa(){return isDueno()||can('mov_venta')||can('arch_edit')}
+function tarifaHtml(){if(!puedeTarifa())return '';if(!TAR.listo){cargarTarifa();return '<span class="muted" style="font-size:13px">Buscando las tarifas de envío…</span>'}
+  if(TAR.busy)return '<span class="muted" style="font-size:13px">Subiendo tarifas…</span>';
+  return `<div class="tarifa"><div style="flex:1;min-width:0"><b style="font-size:13.5px">Tarifas y condiciones de Servientrega</b><br><span class="muted" style="font-size:12.5px">${TAR.existe?'Actualizado el '+(TAR.fecha?fDate(isoD(new Date(TAR.fecha))):'—')+'. Revíselo para cobrar el envío correcto.':'Aún no se ha subido. Suba el PDF con las tarifas vigentes.'}</span></div>
+   <div class="bar" style="gap:6px">${TAR.existe?'<button type="button" class="btn sm" data-act="verTarifa">Ver tarifas</button>':''}<label class="btn sm ${TAR.existe?'ghost':'primary'}" for="tarifaFile" tabindex="0">${TAR.existe?'Actualizar PDF':'＋ Subir PDF'}<input type="file" id="tarifaFile" class="fhid" accept="application/pdf"></label></div></div>`}
+function pintarTarifa(){const b=document.getElementById('tarifaBox');if(b)b.innerHTML=tarifaHtml()}
+async function cargarTarifa(){if(TAR.cargando||!sb)return;TAR.cargando=true;
+  try{const {data}=await sb.storage.from('archivos').list('tar',{limit:20});const f=(data||[]).find(x=>x.name==='servientrega.pdf');TAR.existe=!!f;TAR.fecha=f?(f.updated_at||f.created_at):null}catch(_){TAR.existe=false}
+  TAR.listo=true;TAR.cargando=false;pintarTarifa()}
+async function verTarifa(){const w=window.open('','_blank');try{const {data,error}=await sb.storage.from('archivos').createSignedUrl(TAR_PATH,300);if(error||!data)throw error;if(w)w.location=data.signedUrl;else location.href=data.signedUrl}catch(_){if(w)w.close();toast('No se pudo abrir el PDF de tarifas')}}
+async function subirTarifa(file){if(!puedeTarifa())return toast('Su usuario no tiene permiso para hacer esto');
+  if(docType(file)!=='application/pdf')return toast('Elija un archivo PDF');if(file.size>20*1048576)return toast('El PDF es muy pesado (máximo 20 MB)');
+  TAR.busy=true;pintarTarifa();
+  try{if(TAR.existe){await sb.storage.from('archivos').remove([TAR_PATH])}
+    const {error}=await sb.storage.from('archivos').upload(TAR_PATH,file,{contentType:'application/pdf',upsert:false});if(error)throw error;
+    TAR.existe=true;TAR.fecha=new Date().toISOString();toast('Tarifas de Servientrega actualizadas')}
+  catch(_){toast('No se pudo subir el PDF. Inténtelo de nuevo.');TAR.listo=false}
+  TAR.busy=false;pintarTarifa()}
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='tarifaFile'&&el.files&&el.files[0]){subirTarifa(el.files[0]);el.value=''}});
+
 /* ---------- Guía de envío y archivos de la venta ---------- */
 const MAX_ADJ=10;let adjBusy='',adjConfirm='';
 const SERVIENTREGA_URL='https://www.servientrega.com.ec/';
@@ -1594,7 +1617,7 @@ function vMovimientos(){
       <label class="f full">Notas<textarea id="m_notas" data-m="notas" placeholder="${t==='merma'?'Detalle: qué pasó, cómo se encontró, si se reclamó al proveedor':'Detalle adicional (opcional)'}">${esc(mf.notas)}</textarea></label>
     </div>
     ${t==='venta'?`<div class="fgrid"><label class="f">Descuento<span class="dgrp"><input type="number" id="m_desc" data-m="descValor" step="0.01" min="0" value="${esc(mf.descValor)}" inputmode="decimal" aria-label="Valor del descuento"><select id="m_desct" data-m="descTipo" aria-label="Tipo de descuento"><option value="$" ${mf.descTipo!=='%'?'selected':''}>$</option><option value="%" ${mf.descTipo==='%'?'selected':''}>%</option></select></span></label></div>
-    <details class="envio" ${num(mf.envio)||num(mf.envioCosto)||mf.guiaEnvio?'open':''}><summary>Envío a domicilio</summary><div class="fgrid" style="margin-top:10px">
+    <details class="envio" ${num(mf.envio)||num(mf.envioCosto)||mf.guiaEnvio?'open':''}><summary>Envío a domicilio</summary>${SBM&&t==='venta'?`<div id="tarifaBox" style="margin-top:10px">${tarifaHtml()}</div>`:''}<div class="fgrid" style="margin-top:10px">
       <label class="f">Cobro al cliente por envío ($)<input type="number" id="m_envio" data-m="envio" step="0.01" min="0" value="${esc(mf.envio)}" inputmode="decimal" placeholder="0"></label>
       <label class="f">Pago a repartidor externo ($)<input type="number" id="m_envc" data-m="envioCosto" step="0.01" min="0" value="${esc(mf.envioCosto)}" inputmode="decimal" placeholder="0 si lo lleva usted"></label>
       <label class="f full">Repartidor (opcional)<input type="text" id="m_envq" data-m="envioQuien" value="${esc(mf.envioQuien)}" list="dlRep" placeholder="Ej. motorizado, Servientrega"><datalist id="dlRep">${soloProvs().map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist></label>
@@ -2043,7 +2066,7 @@ let tt;function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clea
 const byId=(c,id)=>S[c].find(x=>x.id===id);
 const ACT_PERM={addEmp:'col_gest',editEmp:'col_gest',bono:'col_gest',penal:'col_gest',delEmp:'col_gest',delAdj:'col_gest',inhabilitar:'col_gest',reactivar:'col_gest',addSocio:'col_gest',editSocio:'col_gest',pagarSocio:'col_gest',pagarSueldo:'col_gest',addProv:'col_gest',editProv:'col_gest',tareaDel:'col_gest',verSalida:'col_ver',tipoCol:'col_ver',compraProv:'mov_compra',
  addProd:'inv_edit',editProd:'inv_edit',delProd:'inv_edit',inc:'inv_edit',dec:'inv_edit',quitarFoto:'inv_edit',fotoPrincipal:'inv_edit',precioCfg:'inv_edit',usarSug:'inv_edit',recibir:'inv_recep',nuevaCompraPend:'mov_compra',
- clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',adjQuitar:'arch_edit',adjQuitarNo:'arch_edit',adjQuitarSi:'arch_edit',copiarGuia:'hist_ver',copiarSerie:'hist_ver',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
+ clearF:'arch_ver',factura:'arch_ver',addDoc:'arch_edit',editDoc:'arch_edit',delDoc:'arch_edit',catDoc:'arch_ver',sriQuitar:'arch_edit',adjQuitar:'arch_edit',adjQuitarNo:'arch_edit',adjQuitarSi:'arch_edit',copiarGuia:'hist_ver',verTarifa:'mov_venta',copiarSerie:'hist_ver',sriQuitarNo:'arch_edit',sriQuitarSi:'arch_edit',addInv:'arch_inv',verInv:'arch_inv',editInv:'arch_inv',delInv:'arch_inv',
  detMov:'hist_ver',editMov:'mov_edit',delMov:'mov_edit',cobro:'mov_edit',
  cajaSel:'caja_ver',cajaMas:'caja_ver',verTr:'caja_ver',cajaCfg:'caja_gest',traspaso:'caja_gest',acreditar:'caja_gest',arqueo:'caja_gest',arqAjuste:'caja_gest',delTr:'caja_gest',
  per:'bal_ver',resF:'web_gest',copiarUrl:'web_gest',usoQuitar:'web_gest',encRecargar:'web_gest',encExcel:'web_gest',copiarEnc:'web_gest',resPub:'web_gest',resOcultar:'web_gest',resBorrar:'web_gest',novedad:'nov_rep',verNov:'nov_rev',novMov:'nov_rev',novOk:'nov_rev',novNo:'nov_rev'};
@@ -2160,6 +2183,7 @@ document.addEventListener('click',async e=>{
     case'adjQuitarNo':adjConfirm='';showFactura(byId('movimientos',id));break;
     case'adjQuitarSi':quitarAdjunto(id,+v);break;
     case'copiarSerie':try{await navigator.clipboard.writeText(v);toast('Copiado: péguelo en la descripción del producto en la factura')}catch(_){toast('Selecciónelo y cópielo')}break;
+    case'verTarifa':verTarifa();break;
     case'copiarGuia':try{await navigator.clipboard.writeText(v);toast('Guía copiada')}catch(_){toast('Selecciónela y cópiela')}break;
     case'sriQuitarNo':sriConfirm='';showFactura(byId('movimientos',id));break;
     case'sriQuitarSi':quitarSri(id);break;
