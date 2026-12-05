@@ -660,7 +660,7 @@ const newSalt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
 async function hashPass(pw,salt){const te=new TextEncoder();const k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
   return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
 async function verifyPass(pw,a){if(!a||!a.hash||!a.salt)return false;try{return(await hashPass(pw,a.salt))===a.hash}catch(e){return false}}
-let LOGIN_FAIL=0,LOGIN_LOCK=0,gateMsg='';
+let LOGIN_FAIL=0,LOGIN_LOCK=0,gateMsg='';try{gateMsg=sessionStorage.getItem('cdm_msg')||'';sessionStorage.removeItem('cdm_msg')}catch(_){}
 function gateState(){
   if(SBM){if(!SB_AUTH_LISTO)return 'cargando';if(!SB_UID)return HAY_DUENO===false?'setup':HAY_DUENO===null?'cargando':'login';if(!SB_LISTO&&estado!=='error')return 'cargando';return perm()?'ok':'sinacceso'}
   if(!db)return 'ok';
@@ -708,7 +708,11 @@ async function doLogin(u,pw){
   put('accesos',a.id,{...a,ultimoIngreso:Date.now(),...(!a.userId&&ME.id?{userId:ME.id}:{})}).catch(()=>{});
   mf=blankMov();cur=firstAllowed();if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);
   render();toast(`Hola, ${(c.nombre||'').split(' ')[0]}`);return ''}
-function logout(msg){if(SBM){gateMsg=msg||'';mf=blankMov();closeDlg();sb.auth.signOut().catch(()=>{});return}SES=null;saveSes();gateMsg=msg||'';mf=blankMov();closeDlg();render()}
+function logout(msg){if(SBM){gateMsg=msg||'';mf=blankMov();closeDlg();
+    try{if(msg)sessionStorage.setItem('cdm_msg',msg)}catch(_){}
+    const limpiar=()=>{try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}location.reload()};
+    const t=setTimeout(limpiar,2500);
+    sb.auth.signOut({scope:'local'}).catch(()=>{}).finally(()=>{clearTimeout(t);limpiar()});return}SES=null;saveSes();gateMsg=msg||'';mf=blankMov();closeDlg();render()}
 ['click','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{LAST=Date.now()},true));
 setInterval(()=>{if(SBM&&SB_UID&&isDueno()&&Date.now()-LAST>8*IDLE_MS){logout('Por seguridad, su sesión se cerró tras 8 horas sin uso.');return}
   if((SES||SBM&&SB_UID)&&!isDueno()&&perm()&&Date.now()-LAST>IDLE_MS)logout('Su sesión se cerró por 1 hora sin uso.')},60000);
