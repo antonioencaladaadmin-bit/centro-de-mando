@@ -798,7 +798,7 @@ function miFicha(){const e=byId('empleados',SES&&SES.colId);if(!e)return head(1,
   const aj=S.ajustes.filter(x=>x.empleadoId===e.id&&ym(x.fecha)===mes);
   const misN=S.novedades.filter(n=>n.creadoPor===e.id).sort((a,b)=>(b.creado||0)-(a.creado||0)).slice(0,10);
   return head(1,'Mi ficha',can('nov_rep')?'<button class="btn primary" data-act="novedad">＋ Reportar novedad</button>':'')+`<div class="kpis"><div class="kpi"><span>Ventas que registré hoy</span><b>${misV.filter(m=>m.fecha===hoy).length}</b></div><div class="kpi"><span>Ventas que registré este mes</span><b>${misV.filter(m=>ym(m.fecha)===mes).length}</b></div>${soc?`<div class="kpi"><span>Tareas pendientes</span><b class="${ts.some(t=>!t.hecha)?'neg':''}">${ts.filter(t=>!t.hecha).length}</b></div>`:''}</div>
-  <article class="card"><div class="emp-top"><div class="avatar ${soc?'soc':''}">${esc(initials(e.nombre))}</div><div class="who"><h3>${esc(e.nombre)}</h3><p>${soc?'Socio · ':''}${esc(e.rol||'Sin rol')}${e.fechaIngreso?` · desde ${fDate(e.fechaIngreso)}`:''}</p></div>${!soc&&num(e.sueldo)?`<div class="sueldo"><span>Sueldo</span><b>${money(e.sueldo)}</b></div>`:''}</div>
+  <article class="card"><div class="emp-top"><div class="avatar ${soc?'soc':''}">${esc(initials(e.nombre))}</div><div class="who"><h3>${esc(e.nombre)}</h3><p>${soc?'Colaborador · ':''}${esc(e.rol||'Sin rol')}${e.fechaIngreso?` · desde ${fDate(e.fechaIngreso)}`:''}</p></div>${!soc&&num(e.sueldo)?`<div class="sueldo"><span>Sueldo</span><b>${money(e.sueldo)}</b></div>`:''}</div>
    ${respBlock(e.labores||e.responsabilidades)}
    ${!soc&&aj.length?`<div class="mesline"><span>Este mes:</span>${aj.map(x=>`<span class="${x.tipo==='bono'?'pos':'neg'}">${x.tipo==='bono'?'Bono +':'Castigo −'}${money(x.monto)} · ${esc(x.razon||'')}</span>`).join('')}</div>`:''}
    ${soc?`<div class="tareas">${ts.length?ts.map(t=>{const venc=!t.hecha&&t.fecha&&t.fecha<hoy;return `<div class="tarea ${t.hecha?'done':''}"><input type="checkbox" id="tk_${e.id}_${t.id}" data-act="tareaToggle" data-id="${e.id}" data-v="${t.id}" ${t.hecha?'checked':''}><label for="tk_${e.id}_${t.id}">${esc(t.t)}</label>${t.fecha?`<span class="tag ${venc?'penalizacion':'plain'}">${venc?'Vencida · ':''}${fDate(t.fecha)}</span>`:''}</div>`}).join(''):'<p class="muted" style="margin:0;font-size:13px">No tiene tareas asignadas.</p>'}</div>`:''}
@@ -870,7 +870,7 @@ function head(i,title,actions=''){
   if(estado==='error')ban+=`<div class="banner">No se pudo acceder a los datos guardados en esta vista.</div>`;
   const nP=novPend().length;if(nP&&can('nov_rev'))ban+=`<div class="banner info">Hay ${nP} novedad${nP>1?'es':''} reportada${nP>1?'s':''} por su equipo para revisar. <button class="btn sm" data-act="verNov">Revisar</button></div>`;
   if(ej&&isDueno())ban+=`<div class="banner">Hay registros de ejemplo para que veas cómo funciona todo. Cuando empieces con tus datos reales, bórralos. <button class="btn sm" data-act="clearEj">Borrar ejemplos</button></div>`;
-  return `<div class="top"><div><div class="eyebrow">Sección ${i} · ${esc(n.nombre||'Mi negocio')}</div><h1>${title}</h1><div class="hello">${isDueno()?`Hola, <b>Antonio</b>${n.socia?` · Socia: ${esc(n.socia)}`:''}${SBM?'<button class="btn sm ghost" data-act="logout">Cerrar sesión</button>':''}`:`Hola, <b>${esc(quien(SES&&SES.colId))}</b> <span class="rolchip">${esc(rolLabel(sesAcceso()))}</span><button class="btn sm ghost" data-act="logout">Cerrar sesión</button>`}</div></div><div class="bar">${actions}</div></div>${ban}`;
+  return `<div class="top"><div><div class="eyebrow">Sección ${i} · ${esc(n.nombre||'Mi negocio')}</div><h1>${title}</h1><div class="hello">${isDueno()?`Hola, <b>Antonio</b>${n.socia?` · Socio(a): ${esc(n.socia)}`:''}${SBM?'<button class="btn sm ghost" data-act="logout">Cerrar sesión</button>':''}`:`Hola, <b>${esc(quien(SES&&SES.colId))}</b> <span class="rolchip">${esc(rolLabel(sesAcceso()))}</span><button class="btn sm ghost" data-act="logout">Cerrar sesión</button>`}</div></div><div class="bar">${actions}</div></div>${ban}`;
 }
 const emptyState=(t,s,btn='')=>`<div class="empty"><b>${t}</b><span>${s}</span>${btn}</div>`;
 const loadingNote=()=>estado==='cargando'?`<div class="empty"><span>Cargando datos…</span></div>`:null;
@@ -879,7 +879,7 @@ const loadingNote=()=>estado==='cargando'?`<div class="empty"><span>Cargando dat
 const esEmp=e=>(e.tipo||'empleado')==='empleado';
 const soloEmps=()=>S.empleados.filter(e=>esEmp(e)&&!e.inactivo);
 const MOT_SALIDA=['Renuncia voluntaria','Despido','Fin de contrato','Acuerdo mutuo','Abandono de trabajo','Otro'];
-const CONTRATO_L={empleado:'Contrato de trabajo',socio:'Acuerdo de socio',proveedor:'Acuerdo comercial'};
+const CONTRATO_L={empleado:'Contrato de trabajo',socio:'Acuerdo de colaboración',proveedor:'Acuerdo comercial'};
 let upBusy='';
 function contratoBlock(e){const l=CONTRATO_L[e.tipo||'empleado']||'Contrato',c=e.contrato;
   if(upBusy===e.id)return `<div class="contrato"><span class="ic">PDF</span><div class="cb"><b>${l}</b><small>Subiendo…</small></div></div>`;
@@ -1008,23 +1008,23 @@ function vPersonal(){
   const q=UI.qEmp.toLowerCase(),f=UI.tipoCol;
   const list=(f==='inactivo'?inact:act).filter(e=>(!f||f==='inactivo'||(f==='empleado'?esEmp(e):e.tipo===f))&&(!q||[e.nombre,e.rol,e.labores,e.provee,e.categoria,e.contacto,e.responsabilidades,...(e.tareas||[]).map(t=>t.t)].join(' ').toLowerCase().includes(q)));
   const nAcc=S.accesos.filter(a=>{const c=byId('empleados',a.id);return a.activo!==false&&c&&!c.inactivo}).length;
-  const btns=`<button class="btn" data-act="addSocio">＋ Socio</button><button class="btn" data-act="addProv">＋ Proveedor</button><button class="btn primary" data-act="addEmp">＋ Empleado</button>`;
+  const btns=`<button class="btn" data-act="addSocio">＋ Colaborador</button><button class="btn" data-act="addProv">＋ Proveedor</button><button class="btn primary" data-act="addEmp">＋ Empleado</button>`;
   let body;
   if(!all.length)body=loadingNote()||emptyState('Aún no hay colaboradores','Añada a sus empleados y a los proveedores que le venden mercadería.',`<div class="btnrow">${btns}</div>`);
   else if(!list.length)body=emptyState('Sin resultados','Nadie coincide con esa búsqueda.');
   else body=`<div class="grid">${list.map(e=>e.inactivo?exCard(e):e.tipo==='socio'?socioCard(e):esEmp(e)?empCard(e,mes):provCard(e)).join('')}</div>`;
   return head(1,'Colaboradores',btns)+
   `<div class="kpis"><div class="kpi"><span>Empleados</span><b>${emps.length}</b><small>nómina base ${money(sum(emps,'sueldo'))}</small></div><div class="kpi"><span>Bonos de ${mesL}</span><b class="pos">+${money(bon)}</b></div><div class="kpi"><span>Castigos de ${mesL}</span><b class="neg">−${money(pen)}</b></div><div class="kpi"><span>Proveedores</span><b>${provs.length}</b><small>compras de ${mesL}: ${money(compMes)}</small></div><div class="kpi"><span>Con acceso al sistema</span><b>${nAcc}</b><small>${S.accesos.filter(a=>rolLabel(a)==='Administrador'&&a.activo!==false).length} con todos los permisos</small></div></div>
-  ${all.length?`<div class="bar"><div class="chips">${[['','Todos ('+act.length+')'],['socio','Socios ('+socs.length+')'],['empleado','Empleados ('+emps.length+')'],['proveedor','Proveedores ('+provs.length+')'],...(inact.length?[['inactivo','Inhabilitados ('+inact.length+')']]:[])].map(([k,l])=>`<button class="chip" aria-pressed="${f===k}" data-act="tipoCol" data-v="${k}">${l}</button>`).join('')}</div></div><div class="bar"><input type="search" id="qEmp" class="grow" data-live="1" placeholder="Buscar por nombre, rol o lo que provee" value="${esc(UI.qEmp)}"></div>`:''}${body}`;
+  ${all.length?`<div class="bar"><div class="chips">${[['','Todos ('+act.length+')'],['socio','Colaboradores ('+socs.length+')'],['empleado','Empleados ('+emps.length+')'],['proveedor','Proveedores ('+provs.length+')'],...(inact.length?[['inactivo','Inhabilitados ('+inact.length+')']]:[])].map(([k,l])=>`<button class="chip" aria-pressed="${f===k}" data-act="tipoCol" data-v="${k}">${l}</button>`).join('')}</div></div><div class="bar"><input type="search" id="qEmp" class="grow" data-live="1" placeholder="Buscar por nombre, rol o lo que provee" value="${esc(UI.qEmp)}"></div>`:''}${body}`;
 }
-const AREAS=['Marketing y redes sociales','Diseño y publicidad','Ventas y atención al cliente','Finanzas y números','Operaciones y compras'];
+const AREAS=['Marketing y redes sociales','Diseño y publicidad','Ventas y atención al cliente','Finanzas y números','Contabilidad','Operaciones y compras'];
 function socioCard(p){
   const mes=ym(today()),hoy=today();
   const pub=sum(S.movimientos.filter(m=>m.tipo==='gasto'&&m.categoria==='Publicidad'&&ym(m.fecha)===mes),'total');
   const ts=[...(p.tareas||[])].sort((a,b)=>(a.hecha?1:0)-(b.hecha?1:0)||(a.fecha||'9999').localeCompare(b.fecha||'9999'));
   const pend=ts.filter(t=>!t.hecha).length;
   return `<article class="card">
-    <div class="emp-top"><div class="avatar soc">${esc(initials(p.nombre))}</div><div class="who"><h3>${esc(p.nombre)}</h3><p>Socio · ${esc(p.rol||'Sin área asignada')}</p></div><div class="sueldo"><span>Recibido este mes</span><b>${money(sum(S.movimientos.filter(m=>m.origen==='pagoSocio'&&m.empleadoId===p.id&&ym(m.fecha)===mes),'total'))}</b></div></div>
+    <div class="emp-top"><div class="avatar soc">${esc(initials(p.nombre))}</div><div class="who"><h3>${esc(p.nombre)}</h3><p>Colaborador · ${esc(p.rol||'Sin área asignada')}</p></div><div class="sueldo"><span>Recibido este mes</span><b>${money(sum(S.movimientos.filter(m=>m.origen==='pagoSocio'&&m.empleadoId===p.id&&ym(m.fecha)===mes),'total'))}</b></div></div>
     ${respBlock(p.responsabilidades)}
     <div class="mesline"><span>Publicidad de ${MESL[new Date().getMonth()]}: <b>${money(pub)}</b></span><span>${pend?`<b class="neg">${pend}</b> tarea(s) pendiente(s)`:'<b class="pos">Sin pendientes ✓</b>'}</span></div>
     <div class="tareas">${ts.map(t=>{const venc=!t.hecha&&t.fecha&&t.fecha<hoy;return `<div class="tarea ${t.hecha?'done':''}"><input type="checkbox" id="tk_${p.id}_${t.id}" data-act="tareaToggle" data-id="${p.id}" data-v="${t.id}" ${t.hecha?'checked':''}><label for="tk_${p.id}_${t.id}">${esc(t.t)}</label>${t.fecha?`<span class="tag ${venc?'penalizacion':'plain'}">${venc?'Vencida · ':''}${fDate(t.fecha)}</span>`:''}<button class="xbtn" type="button" data-act="tareaDel" data-id="${p.id}" data-v="${t.id}" aria-label="Borrar tarea">×</button></div>`}).join('')}
@@ -1041,10 +1041,10 @@ const SOCIO_FIELDS=()=>[
   {k:'telefono',l:'Teléfono',type:'tel'},{k:'correo',l:'Correo',type:'email'}
 ];
 function respBlock(t){t=String(t||'').trim();if(!t)return '';if(t.length<=120&&!t.includes('\n'))return `<p class="labores">${esc(t)}</p>`;return `<details class="resp"><summary>Ver responsabilidades</summary><p class="labores">${esc(t)}</p></details>`}
-function socioForm(p){openForm({title:p?'Editar socio':'Añadir socio',intro:p?'':'Persona de confianza con un área a cargo. No es dueña del negocio: el dueño es usted. El dinero que le dé se registra como egreso desde su tarjeta.',fields:SOCIO_FIELDS(),values:p||{rol:'Marketing y redes sociales'},
-  submit:async v=>{await put('empleados',p?p.id:uid(),{...(p||{}),...v,tipo:'socio',tareas:p?.tareas||[]});toast(p?'Datos actualizados':'Socio añadido')}})}
+function socioForm(p){openForm({title:p?'Editar colaborador':'Añadir colaborador',intro:p?'':'Persona de confianza con un área a cargo. No es dueña del negocio: el dueño es usted. El dinero que le dé se registra como egreso desde su tarjeta.',fields:SOCIO_FIELDS(),values:p||{rol:'Marketing y redes sociales'},
+  submit:async v=>{await put('empleados',p?p.id:uid(),{...(p||{}),...v,tipo:'socio',tareas:p?.tareas||[]});toast(p?'Datos actualizados':'Colaborador añadido')}})}
 function pagarSocioForm(p){const mesL=MESL[new Date().getMonth()];
-  openForm({title:`Darle dinero a ${p.nombre}`,intro:'Se registra como egreso del negocio (pago a socios) y sale de la cuenta que elija.',ok:'Registrar pago',
+  openForm({title:`Darle dinero a ${p.nombre}`,intro:'Se registra como egreso del negocio (pago a colaboradores) y sale de la cuenta que elija.',ok:'Registrar pago',
    fields:[{k:'monto',l:'Monto ($)',type:'number',req:1},{k:'fecha',l:'Fecha',type:'date',req:1},{k:'cuenta',l:'Sale de',type:'select',opts:cuentaOpts().filter(([c])=>c!=='pasarela')},{k:'motivo',l:'Por qué',full:1,ph:`Ej. Pago de ${mesL}, campaña de redes, premio`}],
    values:{fecha:today(),cuenta:'efectivo'},validate:v=>num(v.monto)<=0?'Escriba un monto mayor a cero.':null,
    submit:async v=>{const a=num(v.monto);await put('movimientos',uid(),{tipo:'gasto',categoria:'Sueldos y bonos',fecha:v.fecha,concepto:`Pago a ${p.nombre}${v.motivo?' – '+v.motivo:''}`,productoId:'',productoNombre:'',cantidad:1,precioUnit:a,total:a,cliente:'',proveedor:'',documento:'',metodo:v.cuenta==='banco'?'Transferencia':'Efectivo',cuenta:v.cuenta,afecta:false,notas:v.motivo||'',origen:'pagoSocio',empleadoId:p.id,creado:Date.now(),editado:null});toast(`Pago de ${money(a)} registrado`)}});
@@ -1190,7 +1190,7 @@ const NEG_FIELDS=[
   {k:'ruc',l:'RUC'},{k:'regimen',l:'Régimen tributario',type:'select',opts:[['','— Elegir —'],['rimpe_emp','RIMPE Emprendedor'],['rimpe_np','RIMPE Negocio popular'],['general','Régimen general']]},
   {k:'contabilidad',l:'Obligado a llevar contabilidad',type:'select',opts:[['NO','No'],['SI','Sí']]},{k:'estab',l:'Código de establecimiento',ph:'001'},{k:'ptoEmi',l:'Punto de emisión',ph:'001'},
   {k:'actividad',l:'Actividad / giro',full:1},
-  {k:'propietario',l:'Propietario',ph:'Antonio Encalada'},{k:'socia',l:'Socia'},
+  {k:'propietario',l:'Propietario',ph:'Antonio Encalada'},{k:'socia',l:'Socio(a) legal, si existe'},
   {k:'direccion',l:'Dirección (matriz, como en el RUC)',full:1},{k:'telefono',l:'Teléfono',type:'tel'},{k:'correo',l:'Correo de ventas (clientes y facturas)',type:'email',ph:'ventas.airsoft.ec@gmail.com'},{k:'correoAdmin',l:'Correo de administración (dueño)',type:'email'},
   {k:'horario',l:'Horario de atención'},{k:'banco',l:'Banco para cobros',ph:'Nombre del banco'},
   {k:'notas',l:'Notas',type:'textarea',full:1}
@@ -1444,7 +1444,7 @@ function showMov(m){
   ${m.origen==='envio'?`<dt>Venta</dt><dd>Pago de envío creado desde una venta. Para cambiarlo, edite la venta.</dd>`:''}
   ${num(m.descuento)?`<dt>Descuento</dt><dd class="mono">−${money(m.descuento)} sobre ${money(m.subtotal)}</dd>`:''}
   <dt>Caja</dt><dd>${m.tipo==='merma'?'No mueve dinero':esc(cuentaNombre(cuentaMov(m)))}</dd>
-  ${m.origen==='pagoSocio'?`<dt>Socio</dt><dd>Pago a socio registrado desde Colaboradores</dd>`:''}
+  ${m.origen==='pagoSocio'?`<dt>Colaborador</dt><dd>Pago a colaborador registrado desde Colaboradores</dd>`:''}
   ${m.origen==='nomina'?`<dt>Personal</dt><dd>Pago de sueldo registrado desde Colaboradores</dd>`:''}
   ${m.ajusteId?`<dt>Personal</dt><dd>Bono a un empleado, registrado desde la sección Colaboradores</dd>`:''}
   ${m.notas?`<dt>Notas</dt><dd>${esc(m.notas)}</dd>`:''}
@@ -1750,7 +1750,7 @@ function vBalance(){
   let acc=before;const C=L.map((k,i)=>acc+=A[i]-B[i]);
   const tp={};vItems.forEach(i=>{const k=i.productoNombre||'Otros';tp[k]=tp[k]||{v:0,q:0};tp[k].v+=num(i.cantidad)*num(i.precioUnit);tp[k].q+=num(i.cantidad)});
   const top=Object.entries(tp).sort((a,b)=>b[1].v-a[1].v).slice(0,5).map(([l,o])=>({l,v:o.v,x:o.q+' u.'}));
-  const eg={};M.filter(m=>TIPOS[m.tipo]?.s<0).forEach(m=>{if(m.tipo==='compra'){itemsOf(m).forEach(i=>{const k=i.productoNombre?`Compra: ${i.productoNombre}`:'Compras de material';eg[k]=(eg[k]||0)+num(i.cantidad)*num(i.precioUnit)});return}const k=m.ajusteId?'Bonos al personal':m.origen==='nomina'?'Sueldos':m.origen==='pagoSocio'?'Pagos a socios':m.origen==='envio'?'Repartidores (envíos a clientes)':m.origen==='transpCompra'?'Transporte de compras':(m.categoria&&m.categoria!=='Otro egreso'?m.categoria:(m.concepto||'Egreso'));eg[k]=(eg[k]||0)+num(m.total)});
+  const eg={};M.filter(m=>TIPOS[m.tipo]?.s<0).forEach(m=>{if(m.tipo==='compra'){itemsOf(m).forEach(i=>{const k=i.productoNombre?`Compra: ${i.productoNombre}`:'Compras de material';eg[k]=(eg[k]||0)+num(i.cantidad)*num(i.precioUnit)});return}const k=m.ajusteId?'Bonos al personal':m.origen==='nomina'?'Sueldos':m.origen==='pagoSocio'?'Pagos a colaboradores':m.origen==='envio'?'Repartidores (envíos a clientes)':m.origen==='transpCompra'?'Transporte de compras':(m.categoria&&m.categoria!=='Otro egreso'?m.categoria:(m.concepto||'Egreso'));eg[k]=(eg[k]||0)+num(m.total)});
   const egr=Object.entries(eg).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l,v])=>({l,v}));
   const cl={};vs.forEach(v=>{const k=v.cliente||'Consumidor final';cl[k]=(cl[k]||0)+num(v.total)});const bestC=Object.entries(cl).sort((a,b)=>b[1]-a[1])[0];
   const dw=[0,0,0,0,0,0,0];vs.forEach(v=>{const d=new Date(v.fecha+'T12:00');dw[d.getDay()]+=num(v.total)});const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];const bd=dw.indexOf(Math.max(...dw));
@@ -2091,7 +2091,7 @@ document.addEventListener('click',async e=>{
     case'editEmp':empForm(byId('empleados',id));break;
     case'bono':adjForm(byId('empleados',id),'bono');break;
     case'penal':adjForm(byId('empleados',id),'penalizacion');break;
-    case'delEmp':{const em=byId('empleados',id);if(!em)break;if(em.tipo==='socio'){openConfirm('Quitar socio',`Se quitará a ${em.nombre} y sus tareas asignadas. Lo que le pagó se queda en el historial.`,'Quitar',async()=>{if(accDe(id)){if(SBM)await sbFn({accion:'eliminar',colaborador_id:id}).catch(()=>{});else await removeDoc('accesos',id)}await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Socio quitado')});break}if(em.tipo==='proveedor'){openConfirm('Quitar proveedor',`Se quitará a ${em.nombre} de sus colaboradores. Las compras que le hizo se quedan en el historial.`,'Quitar proveedor',async()=>{await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Proveedor quitado')});break}openConfirm('Quitar empleado',`Se borrará a ${em.nombre} y su historial de premios y castigos. Los bonos ya anotados como egreso se quedan en el balance, porque ese dinero sí salió. No se puede deshacer.`,'Quitar empleado',async()=>{for(const a of S.ajustes.filter(a=>a.empleadoId===id))await removeDoc('ajustes',a.id);if(accDe(id)){if(SBM)await sbFn({accion:'eliminar',colaborador_id:id}).catch(()=>{});else await removeDoc('accesos',id)}await removeDoc('empleados',id);toast('Empleado quitado')});break}
+    case'delEmp':{const em=byId('empleados',id);if(!em)break;if(em.tipo==='socio'){openConfirm('Quitar colaborador',`Se quitará a ${em.nombre} y sus tareas asignadas. Lo que le pagó se queda en el historial.`,'Quitar',async()=>{if(accDe(id)){if(SBM)await sbFn({accion:'eliminar',colaborador_id:id}).catch(()=>{});else await removeDoc('accesos',id)}await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Colaborador quitado')});break}if(em.tipo==='proveedor'){openConfirm('Quitar proveedor',`Se quitará a ${em.nombre} de sus colaboradores. Las compras que le hizo se quedan en el historial.`,'Quitar proveedor',async()=>{await removeDoc('empleados',id);await borrarContratoAsset(em);toast('Proveedor quitado')});break}openConfirm('Quitar empleado',`Se borrará a ${em.nombre} y su historial de premios y castigos. Los bonos ya anotados como egreso se quedan en el balance, porque ese dinero sí salió. No se puede deshacer.`,'Quitar empleado',async()=>{for(const a of S.ajustes.filter(a=>a.empleadoId===id))await removeDoc('ajustes',a.id);if(accDe(id)){if(SBM)await sbFn({accion:'eliminar',colaborador_id:id}).catch(()=>{});else await removeDoc('accesos',id)}await removeDoc('empleados',id);toast('Empleado quitado')});break}
     case'delAdj':{e.preventDefault();const a=byId('ajustes',id);const linked=a&&a.movId&&byId('movimientos',a.movId);openConfirm('Borrar registro',linked?`Se borrará este bono y también su egreso de ${money(linked.total)} en el balance.`:'Se borrará este premio o castigo del historial.','Borrar',async()=>{if(linked)await removeDoc('movimientos',linked.id);await removeDoc('ajustes',id);toast('Registro borrado')});break}
     case'addProd':prodForm();break;
     case'editProd':prodForm(byId('productos',id));break;
