@@ -710,7 +710,7 @@ async function doLogin(u,pw){
   render();toast(`Hola, ${(c.nombre||'').split(' ')[0]}`);return ''}
 function logout(msg){if(SBM){gateMsg=msg||'';mf=blankMov();closeDlg();
     try{if(msg)sessionStorage.setItem('cdm_msg',msg)}catch(_){}
-    const limpiar=()=>{try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}location.reload()};
+    const limpiar=()=>{try{Object.keys(localStorage).filter(k=>/^cdm-sesion|^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}location.reload()};
     const t=setTimeout(limpiar,2500);
     sb.auth.signOut({scope:'local'}).catch(()=>{}).finally(()=>{clearTimeout(t);limpiar()});return}SES=null;saveSes();gateMsg=msg||'';mf=blankMov();closeDlg();render()}
 ['click','keydown','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{LAST=Date.now()},true));
