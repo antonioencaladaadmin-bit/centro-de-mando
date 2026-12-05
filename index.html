@@ -122,6 +122,12 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px}
 .sueldo span,.lbl{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .sueldo b{font-family:var(--f-mono);font-size:15px}
 .labores{margin:0;font-size:13.5px;overflow-wrap:anywhere;white-space:pre-line}
+.resp{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.resp summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;font-size:13px;font-weight:600}
+.resp summary::-webkit-details-marker{display:none}
+.resp summary::after{content:'▾';opacity:.6;transition:transform .2s}
+.resp[open] summary::after{transform:rotate(180deg)}
+.resp .labores{padding:0 12px 12px;line-height:1.55}
 .mesline{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;padding:8px 10px;background:var(--surface-2);border-radius:8px}
 .mesline b{font-family:var(--f-mono);font-weight:600}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap}
@@ -789,7 +795,7 @@ function miFicha(){const e=byId('empleados',SES&&SES.colId);if(!e)return head(1,
   const misN=S.novedades.filter(n=>n.creadoPor===e.id).sort((a,b)=>(b.creado||0)-(a.creado||0)).slice(0,10);
   return head(1,'Mi ficha',can('nov_rep')?'<button class="btn primary" data-act="novedad">＋ Reportar novedad</button>':'')+`<div class="kpis"><div class="kpi"><span>Ventas que registré hoy</span><b>${misV.filter(m=>m.fecha===hoy).length}</b></div><div class="kpi"><span>Ventas que registré este mes</span><b>${misV.filter(m=>ym(m.fecha)===mes).length}</b></div>${soc?`<div class="kpi"><span>Tareas pendientes</span><b class="${ts.some(t=>!t.hecha)?'neg':''}">${ts.filter(t=>!t.hecha).length}</b></div>`:''}</div>
   <article class="card"><div class="emp-top"><div class="avatar ${soc?'soc':''}">${esc(initials(e.nombre))}</div><div class="who"><h3>${esc(e.nombre)}</h3><p>${soc?'Socio · ':''}${esc(e.rol||'Sin rol')}${e.fechaIngreso?` · desde ${fDate(e.fechaIngreso)}`:''}</p></div>${!soc&&num(e.sueldo)?`<div class="sueldo"><span>Sueldo</span><b>${money(e.sueldo)}</b></div>`:''}</div>
-   ${e.labores||e.responsabilidades?`<p class="labores">${esc(e.labores||e.responsabilidades)}</p>`:''}
+   ${respBlock(e.labores||e.responsabilidades)}
    ${!soc&&aj.length?`<div class="mesline"><span>Este mes:</span>${aj.map(x=>`<span class="${x.tipo==='bono'?'pos':'neg'}">${x.tipo==='bono'?'Bono +':'Castigo −'}${money(x.monto)} · ${esc(x.razon||'')}</span>`).join('')}</div>`:''}
    ${soc?`<div class="tareas">${ts.length?ts.map(t=>{const venc=!t.hecha&&t.fecha&&t.fecha<hoy;return `<div class="tarea ${t.hecha?'done':''}"><input type="checkbox" id="tk_${e.id}_${t.id}" data-act="tareaToggle" data-id="${e.id}" data-v="${t.id}" ${t.hecha?'checked':''}><label for="tk_${e.id}_${t.id}">${esc(t.t)}</label>${t.fecha?`<span class="tag ${venc?'penalizacion':'plain'}">${venc?'Vencida · ':''}${fDate(t.fecha)}</span>`:''}</div>`}).join(''):'<p class="muted" style="margin:0;font-size:13px">No tiene tareas asignadas.</p>'}</div>`:''}
   </article>${misN.length?`<div class="panel"><h2>Mis novedades reportadas</h2><div class="novlist" style="margin-top:10px">${misN.map(n=>novCard(n,false)).join('')}</div></div>`:''}`}
@@ -1015,7 +1021,7 @@ function socioCard(p){
   const pend=ts.filter(t=>!t.hecha).length;
   return `<article class="card">
     <div class="emp-top"><div class="avatar soc">${esc(initials(p.nombre))}</div><div class="who"><h3>${esc(p.nombre)}</h3><p>Socio · ${esc(p.rol||'Sin área asignada')}</p></div><div class="sueldo"><span>Recibido este mes</span><b>${money(sum(S.movimientos.filter(m=>m.origen==='pagoSocio'&&m.empleadoId===p.id&&ym(m.fecha)===mes),'total'))}</b></div></div>
-    ${p.responsabilidades?`<p class="labores">${esc(p.responsabilidades)}</p>`:''}
+    ${respBlock(p.responsabilidades)}
     <div class="mesline"><span>Publicidad de ${MESL[new Date().getMonth()]}: <b>${money(pub)}</b></span><span>${pend?`<b class="neg">${pend}</b> tarea(s) pendiente(s)`:'<b class="pos">Sin pendientes ✓</b>'}</span></div>
     <div class="tareas">${ts.map(t=>{const venc=!t.hecha&&t.fecha&&t.fecha<hoy;return `<div class="tarea ${t.hecha?'done':''}"><input type="checkbox" id="tk_${p.id}_${t.id}" data-act="tareaToggle" data-id="${p.id}" data-v="${t.id}" ${t.hecha?'checked':''}><label for="tk_${p.id}_${t.id}">${esc(t.t)}</label>${t.fecha?`<span class="tag ${venc?'penalizacion':'plain'}">${venc?'Vencida · ':''}${fDate(t.fecha)}</span>`:''}<button class="xbtn" type="button" data-act="tareaDel" data-id="${p.id}" data-v="${t.id}" aria-label="Borrar tarea">×</button></div>`}).join('')}
       <form class="tarea-add" data-id="${p.id}"><input type="text" id="ta_${p.id}" placeholder="Nueva tarea, ej. Publicar la promo del viernes" aria-label="Nueva tarea"><input type="date" id="tf_${p.id}" aria-label="Fecha límite"><button class="btn sm primary">Asignar</button></form></div>
@@ -1030,6 +1036,7 @@ const SOCIO_FIELDS=()=>[
     {k:'responsabilidades',l:'Responsabilidades',type:'textarea',full:1,ph:'Ej. Manejar Instagram, Facebook y TikTok, diseñar promociones y artes, campañas pagadas'},
   {k:'telefono',l:'Teléfono',type:'tel'},{k:'correo',l:'Correo',type:'email'}
 ];
+function respBlock(t){t=String(t||'').trim();if(!t)return '';if(t.length<=120&&!t.includes('\n'))return `<p class="labores">${esc(t)}</p>`;return `<details class="resp"><summary>Ver responsabilidades</summary><p class="labores">${esc(t)}</p></details>`}
 function socioForm(p){openForm({title:p?'Editar socio':'Añadir socio',intro:p?'':'Persona de confianza con un área a cargo. No es dueña del negocio: el dueño es usted. El dinero que le dé se registra como egreso desde su tarjeta.',fields:SOCIO_FIELDS(),values:p||{rol:'Marketing y redes sociales'},
   submit:async v=>{await put('empleados',p?p.id:uid(),{...(p||{}),...v,tipo:'socio',tareas:p?.tareas||[]});toast(p?'Datos actualizados':'Socio añadido')}})}
 function pagarSocioForm(p){const mesL=MESL[new Date().getMonth()];
