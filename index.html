@@ -1198,7 +1198,8 @@ const NEG_FIELDS=[
 ];
 function archNegocio(){
   const n=S.negocio||{};
-  return `<div class="cols"><form class="panel" id="negForm"><h2>Ficha del negocio</h2><p class="sub">Estos datos aparecen en el encabezado de cada comprobante de venta.</p><div class="fgrid">${NEG_FIELDS.map(f=>fieldHtml({...f,id:'n_'+f.k},n[f.k])).join('')}</div><div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn primary">Guardar datos</button></div></form>
+  const tarP=SBM&&isDueno()?`<div class="panel"><h2>Tarifas de envío</h2><p class="sub">PDF con las tarifas y condiciones de Servientrega. Se consulta al registrar una venta con envío. Solo usted puede cambiarlo.</p><div class="tarifaBox">${tarifaHtml()}</div></div>`:'';
+  return `${tarP}<div class="cols"><form class="panel" id="negForm"><h2>Ficha del negocio</h2><p class="sub">Estos datos aparecen en el encabezado de cada comprobante de venta.</p><div class="fgrid">${NEG_FIELDS.map(f=>fieldHtml({...f,id:'n_'+f.k},n[f.k])).join('')}</div><div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn primary">Guardar datos</button></div></form>
   <div class="panel"><h2>Resumen del archivo</h2><p class="sub">Lo que tienes guardado hasta hoy.</p><dl class="dl">
     <dt>Ventas registradas</dt><dd class="mono">${ventas().length}</dd>
     <dt>Con factura del SRI</dt><dd class="mono">${ventas().filter(v=>v.pdfSri).length}</dd>
@@ -1345,17 +1346,17 @@ function serieBlock(v){const its=itemsOf(v).filter(i=>i.series);if(!its.length)r
 
 /* ---------- Tarifas de Servientrega (PDF de referencia) ---------- */
 const TAR_PATH='tar/servientrega.pdf';let TAR={listo:false,cargando:false,existe:false,fecha:null,busy:false};
-function puedeTarifa(){return isDueno()||can('mov_venta')||can('arch_edit')}
+function puedeTarifa(){return isDueno()||can('mov_venta')||can('arch_ver')}
 function tarifaHtml(){if(!puedeTarifa())return '';if(!TAR.listo){cargarTarifa();return '<span class="muted" style="font-size:13px">Buscando las tarifas de envío…</span>'}
   if(TAR.busy)return '<span class="muted" style="font-size:13px">Subiendo tarifas…</span>';
-  return `<div class="tarifa"><div style="flex:1;min-width:0"><b style="font-size:13.5px">Tarifas y condiciones de Servientrega</b><br><span class="muted" style="font-size:12.5px">${TAR.existe?'Actualizado el '+(TAR.fecha?fDate(isoD(new Date(TAR.fecha))):'—')+'. Revíselo para cobrar el envío correcto.':'Aún no se ha subido. Suba el PDF con las tarifas vigentes.'}</span></div>
-   <div class="bar" style="gap:6px">${TAR.existe?'<button type="button" class="btn sm" data-act="verTarifa">Ver tarifas</button>':''}<label class="btn sm ${TAR.existe?'ghost':'primary'}" for="tarifaFile" tabindex="0">${TAR.existe?'Actualizar PDF':'＋ Subir PDF'}<input type="file" id="tarifaFile" class="fhid" accept="application/pdf"></label></div></div>`}
-function pintarTarifa(){const b=document.getElementById('tarifaBox');if(b)b.innerHTML=tarifaHtml()}
+  return `<div class="tarifa"><div style="flex:1;min-width:0"><b style="font-size:13.5px">Tarifas y condiciones de Servientrega</b><br><span class="muted" style="font-size:12.5px">${TAR.existe?'Actualizado el '+(TAR.fecha?fDate(isoD(new Date(TAR.fecha))):'—')+'. Revíselo para cobrar el envío correcto.':isDueno()?'Aún no se ha subido. Suba el PDF con las tarifas vigentes.':'El dueño todavía no ha subido las tarifas.'}</span></div>
+   <div class="bar" style="gap:6px">${TAR.existe?'<button type="button" class="btn sm" data-act="verTarifa">Ver tarifas</button>':''}${isDueno()?`<label class="btn sm ${TAR.existe?'ghost':'primary'}" tabindex="0">${TAR.existe?'Actualizar PDF':'＋ Subir PDF'}<input type="file" class="fhid tarifaFile" accept="application/pdf"></label>`:''}</div></div>`}
+function pintarTarifa(){document.querySelectorAll('.tarifaBox').forEach(b=>b.innerHTML=tarifaHtml())}
 async function cargarTarifa(){if(TAR.cargando||!sb)return;TAR.cargando=true;
   try{const {data}=await sb.storage.from('archivos').list('tar',{limit:20});const f=(data||[]).find(x=>x.name==='servientrega.pdf');TAR.existe=!!f;TAR.fecha=f?(f.updated_at||f.created_at):null}catch(_){TAR.existe=false}
   TAR.listo=true;TAR.cargando=false;pintarTarifa()}
-async function verTarifa(){const w=window.open('','_blank');try{const {data,error}=await sb.storage.from('archivos').createSignedUrl(TAR_PATH,300);if(error||!data)throw error;if(w)w.location=data.signedUrl;else location.href=data.signedUrl}catch(_){if(w)w.close();toast('No se pudo abrir el PDF de tarifas')}}
-async function subirTarifa(file){if(!puedeTarifa())return toast('Su usuario no tiene permiso para hacer esto');
+async function verTarifa(){try{const {data,error}=await sb.storage.from('archivos').createSignedUrl(TAR_PATH,600);if(error||!data)throw error;verDoc(data.signedUrl,'Tarifas y condiciones de Servientrega','application/pdf',null)}catch(_){toast('No se pudo abrir el PDF de tarifas')}}
+async function subirTarifa(file){if(!isDueno())return toast('Su usuario no tiene permiso para hacer esto');
   if(docType(file)!=='application/pdf')return toast('Elija un archivo PDF');if(file.size>20*1048576)return toast('El PDF es muy pesado (máximo 20 MB)');
   TAR.busy=true;pintarTarifa();
   try{if(TAR.existe){await sb.storage.from('archivos').remove([TAR_PATH])}
@@ -1363,7 +1364,7 @@ async function subirTarifa(file){if(!puedeTarifa())return toast('Su usuario no t
     TAR.existe=true;TAR.fecha=new Date().toISOString();toast('Tarifas de Servientrega actualizadas')}
   catch(_){toast('No se pudo subir el PDF. Inténtelo de nuevo.');TAR.listo=false}
   TAR.busy=false;pintarTarifa()}
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='tarifaFile'&&el.files&&el.files[0]){subirTarifa(el.files[0]);el.value=''}});
+document.addEventListener('change',e=>{const el=e.target;if(el.classList&&el.classList.contains('tarifaFile')&&el.files&&el.files[0]){subirTarifa(el.files[0]);el.value=''}});
 
 /* ---------- Guía de envío y archivos de la venta ---------- */
 const MAX_ADJ=10;let adjBusy='',adjConfirm='';
@@ -1617,7 +1618,7 @@ function vMovimientos(){
       <label class="f full">Notas<textarea id="m_notas" data-m="notas" placeholder="${t==='merma'?'Detalle: qué pasó, cómo se encontró, si se reclamó al proveedor':'Detalle adicional (opcional)'}">${esc(mf.notas)}</textarea></label>
     </div>
     ${t==='venta'?`<div class="fgrid"><label class="f">Descuento<span class="dgrp"><input type="number" id="m_desc" data-m="descValor" step="0.01" min="0" value="${esc(mf.descValor)}" inputmode="decimal" aria-label="Valor del descuento"><select id="m_desct" data-m="descTipo" aria-label="Tipo de descuento"><option value="$" ${mf.descTipo!=='%'?'selected':''}>$</option><option value="%" ${mf.descTipo==='%'?'selected':''}>%</option></select></span></label></div>
-    <details class="envio" ${num(mf.envio)||num(mf.envioCosto)||mf.guiaEnvio?'open':''}><summary>Envío a domicilio</summary>${SBM&&t==='venta'?`<div id="tarifaBox" style="margin-top:10px">${tarifaHtml()}</div>`:''}<div class="fgrid" style="margin-top:10px">
+    <details class="envio" ${num(mf.envio)||num(mf.envioCosto)||mf.guiaEnvio?'open':''}><summary>Envío a domicilio</summary>${SBM&&t==='venta'?`<div class="tarifaBox" style="margin-top:10px">${tarifaHtml()}</div>`:''}<div class="fgrid" style="margin-top:10px">
       <label class="f">Cobro al cliente por envío ($)<input type="number" id="m_envio" data-m="envio" step="0.01" min="0" value="${esc(mf.envio)}" inputmode="decimal" placeholder="0"></label>
       <label class="f">Pago a repartidor externo ($)<input type="number" id="m_envc" data-m="envioCosto" step="0.01" min="0" value="${esc(mf.envioCosto)}" inputmode="decimal" placeholder="0 si lo lleva usted"></label>
       <label class="f full">Repartidor (opcional)<input type="text" id="m_envq" data-m="envioQuien" value="${esc(mf.envioQuien)}" list="dlRep" placeholder="Ej. motorizado, Servientrega"><datalist id="dlRep">${soloProvs().map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist></label>
@@ -2078,6 +2079,7 @@ function puede(act,id,v){const r=perm();if(!r)return false;if(r==='dueno')return
   if(act==='hTipo')return v==='venta'?can('hist_ver'):can('hist_todo');
   if(act==='arch')return v==='inversion'?can('arch_inv'):can('arch_ver');
   if(act==='invTab')return v==='recepcion'?can('inv_recep'):can('inv_ver');
+  if(act==='verTarifa')return puedeTarifa();
   if(act==='tareaToggle')return id===((SBM?(sesAcceso()||{}).id:(SES&&SES.colId)))||can('col_gest');
   return ACT_PERM[act]?can(ACT_PERM[act]):false}
 function permPass(root){if(!root||isDueno())return;
