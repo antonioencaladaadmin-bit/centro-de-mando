@@ -1091,7 +1091,7 @@ function vInvUsr(){
   const q=UI.qProd.toLowerCase(),list=ps.filter(p=>!q||(p.nombre+' '+(p.categoria||'')).toLowerCase().includes(q));
   const body=!ps.length?(loadingNote()||emptyState('Aún no hay productos','El dueño todavía no ha cargado el inventario.')):!list.length?emptyState('Sin resultados','Ningún producto coincide con la búsqueda.'):
    `<div class="grid">${list.map(p=>{const u=fotoUrl(p),q0=num(p.cantidad),low=num(p.minimo)>0&&q0<=num(p.minimo);return `<article class="card prod">
-    ${u?`<div class="pfoto"><button type="button" class="pfimg" data-act="preview" data-u="${esc(u)}" data-n="${esc(p.nombre)}" data-t="${esc(p.foto.tipo||'image/jpeg')}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(u)}" alt="${esc(p.nombre)}" loading="lazy"></button></div>`:''}
+    ${u?`<div class="pfoto"><button type="button" class="pfimg" data-act="preview" data-u="${esc(u)}" data-n="${esc(p.nombre)}" data-t="${esc((fotosDe(p)[0]||{}).tipo||'image/jpeg')}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(u)}" alt="${esc(p.nombre)}" loading="lazy"></button></div>`:''}
     <div class="head"><div><h3>${esc(p.nombre)}</h3><p>${esc(p.categoria||'Sin categoría')} · ${esc(p.unidad||'unidad')}${enCamino(p.id)?` · <b class="pos">+${enCamino(p.id)} por recibir</b>`:''}</p></div>${q0<=0?'<span class="tag penalizacion">Agotado</span>':low?'<span class="tag low">Quedan pocos</span>':''}</div>
     <div class="mesline"><span>Disponible: <b>${q0}</b></span><span>Precio: <b>${money(precioOf(p))}</b>${ofertaOk(p)?` <s class="muted">${money(p.precio)}</s>`:''}</span></div></article>`}).join('')}</div>`;
   return head(2,'Inventario')+`<div class="bar"><input type="search" id="qProd" class="grow" data-live="1" placeholder="Buscar producto" value="${esc(UI.qProd)}"></div>${body}`}
@@ -2055,7 +2055,7 @@ function puede(act,id,v){const r=perm();if(!r)return false;if(r==='dueno')return
   if(act==='hTipo')return v==='venta'?can('hist_ver'):can('hist_todo');
   if(act==='arch')return v==='inversion'?can('arch_inv'):can('arch_ver');
   if(act==='invTab')return v==='recepcion'?can('inv_recep'):can('inv_ver');
-  if(act==='tareaToggle')return id===(SES&&SES.colId)||can('col_gest');
+  if(act==='tareaToggle')return id===((SBM?(sesAcceso()||{}).id:(SES&&SES.colId)))||can('col_gest');
   return ACT_PERM[act]?can(ACT_PERM[act]):false}
 function permPass(root){if(!root||isDueno())return;
   root.querySelectorAll('[data-act]').forEach(b=>{if(!puede(b.dataset.act,b.dataset.id,b.dataset.v))b.remove()});
