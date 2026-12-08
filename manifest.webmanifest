@@ -1,14 +1,14 @@
 {
   "name": "Centro de Mando",
   "short_name": "Centro de Mando",
-  "description": "Sistema administrativo del negocio: colaboradores, inventario, ventas, caja y balance.",
+  "description": "Sistema administrativo del Consorcio Encalada Flores: colaboradores, servicios, ventas, caja y balance.",
   "lang": "es-EC",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#1B1E14",
-  "theme_color": "#1B1E14",
+  "background_color": "#14213D",
+  "theme_color": "#14213D",
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

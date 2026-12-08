@@ -1,6 +1,6 @@
 # Centro de Mando
 
-Sistema administrativo del negocio: colaboradores, inventario, ventas, archivo, caja y balance.
+Sistema administrativo del negocio: colaboradores, servicios, ventas, archivo, caja y balance.
 Es una **aplicación web instalable (PWA)**: funciona en Windows, Android y en cualquier navegador.
 
 ## Cómo funciona
@@ -14,7 +14,6 @@ Es una **aplicación web instalable (PWA)**: funciona en Windows, Android y en c
 - Ahora vive en su propio repositorio: https://github.com/antonioencaladaadmin-bit/airsoft-ec (página: https://antonioencaladaadmin-bit.github.io/airsoft-ec/).
 - Muestra solo los productos marcados **"Mostrar en la web"**, con fotos, precio, descripción y **Disponible/Agotado** (nunca la cantidad ni el costo).
 - Reseñas: se publican solas; las que tienen groserías o enlaces quedan en revisión. Se manejan en la sección **Página web** del sistema.
-- Logo y archivos de marca: carpeta `marca/`.
 
 ## Instalarla
 
