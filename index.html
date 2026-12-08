@@ -835,11 +835,6 @@ function vWeb(){
   <div class="panel"><h2>Reseñas de clientes</h2><p class="sub">Las reseñas normales se publican solas. Las que traen groserías o enlaces quedan <b>en revisión</b> hasta que usted decida. Puede ocultar o borrar cualquiera.</p>
    <div class="chips" style="margin:8px 0 12px">${[['todas','Todas',RESENAS.length],['revision','En revisión',rev.length],['publicada','Publicadas',pub.length],['oculta','Ocultas',RESENAS.filter(r=>r.estado==='oculta').length]].map(([k,l,c])=>`<button class="chip" aria-pressed="${f===k}" data-act="resF" data-v="${k}">${l} (${c})</button>`).join('')}</div>
    ${!RES_LISTO?'<p class="muted">Cargando reseñas…</p>':!lista.length?'<p class="muted" style="margin:0">No hay reseñas aquí.</p>':`<div class="novlist">${lista.map(r=>`<div class="res"><div class="rh"><span><span class="stars">${estrellas(r.estrellas)}</span> <b>${esc(r.nombre)}</b> <span class="tag ${r.estado==='publicada'?'sri-ok':r.estado==='revision'?'low':'plain'}">${r.estado==='publicada'?'Publicada':r.estado==='revision'?'En revisión':'Oculta'}</span></span><span class="muted">${new Date(r.creado).toLocaleString('es-EC',{dateStyle:'medium',timeStyle:'short'})}</span></div><p>${esc(r.comentario)}</p>${r.motivo&&r.estado==='revision'?`<small class="muted">Motivo: ${esc(r.motivo)}</small>`:''}<div class="btnrow">${r.estado!=='publicada'?`<button class="btn sm primary" data-act="resPub" data-id="${r.id}">Publicar</button>`:`<button class="btn sm" data-act="resOcultar" data-id="${r.id}">Ocultar</button>`}<button class="btn sm ghost" data-act="resBorrar" data-id="${r.id}">Borrar</button></div></div>`).join('')}</div>`}</div>
-  <div class="panel"><h2>Productos en la web</h2><p class="sub">Marque qué productos se ven en la página. La web muestra nombre, fotos, precio, descripción y si está <b>Disponible</b> o <b>Agotado</b>. <b>Nunca</b> la cantidad ni el costo.</p>
-   ${!ps.length?'<p class="muted" style="margin:0">Aún no hay productos en el inventario.</p>':`<div class="tbl"><table class="wtable"><thead><tr><th></th><th>Producto</th><th>Precio</th><th>Estado en la web</th><th>En la web</th></tr></thead><tbody>${ps.map(p=>{const u=fotoUrl(p);return `<tr><td>${u?`<img src="${esc(u)}" alt="">`:'<span class="muted" style="font-size:11px">Sin foto</span>'}</td><td><b>${esc(p.nombre)}</b><br><small class="muted">${esc(p.categoria||'Sin categoría')}${p.descripcionWeb?'':' · sin descripción'}</small></td><td class="mono">${money(p.precio)}</td><td>${num(p.cantidad)>0?'<span class="tag sri-ok">Disponible</span>':'<span class="tag penalizacion">Agotado</span>'}</td><td><label class="chk"><input type="checkbox" data-webtoggle="${p.id}" ${p.web?'checked':''}> ${p.web?'Sí':'No'}</label></td></tr>`}).join('')}</tbody></table></div>`}
-   <p class="muted" style="font-size:12.5px;margin:10px 0 0">Las fotos y la descripción se ponen en Inventario → Editar producto.</p></div>
-  ${usosPanel(n)}
-  ${SBM?encuestaPanel():''}
   <form class="panel" id="webForm"><h2>Datos de contacto en la web</h2><p class="sub">Esto es lo único de su negocio que ve el público.</p><div class="fgrid">${WEB_FIELDS.map(f=>fieldHtml({...f,id:'w_'+f.k},f.k==='ubicacionWeb'?(n[f.k]||'Conocoto, Quito, Ecuador'):n[f.k])).join('')}</div><div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn primary">Guardar datos de la web</button></div></form>`}
 
 /* ---------- Render ---------- */
@@ -1169,7 +1164,7 @@ const PROD_FIELDS=()=>[
   {k:'ivaTarifa',l:'IVA del producto',type:'select',opts:TARIFAS},
   {k:'web',l:'Mostrar en la página web',type:'checkbox',full:1},
   {k:'destacado',l:'Destacarlo en la web (aparece primero)',type:'checkbox',full:1},
-  {k:'descripcionWeb',l:'Descripción para la web (la ven los clientes)',type:'textarea',full:1,ph:'Ej. Réplica eléctrica de metal, ideal para empezar. Incluye batería y cargador.'}
+  {k:'descripcionWeb',l:'Descripción para la web (la ven los clientes)',type:'textarea',full:1,ph:'Ej. Incluye revisión de documentos, minuta y acompañamiento a la firma.'}
 ];
 function prodForm(p){
   openForm({title:p?`Editar ${claseDe(p)==='materia'?'materia prima':'producto'}`:`Añadir ${UI.invTab==='materia'?'materia prima':'producto'}`,fields:PROD_FIELDS(),values:p?{ivaTarifa:'15',...p,clase:claseDe(p)}:{unidad:'unidad',cantidad:0,minimo:0,clase:UI.invTab,ivaTarifa:'15'},
@@ -1192,7 +1187,7 @@ const NEG_FIELDS=[
   {k:'contabilidad',l:'Obligado a llevar contabilidad',type:'select',opts:[['NO','No'],['SI','Sí']]},{k:'estab',l:'Código de establecimiento',ph:'001'},{k:'ptoEmi',l:'Punto de emisión',ph:'001'},
   {k:'actividad',l:'Actividad / giro',full:1},
   {k:'propietario',l:'Propietario',ph:'Antonio Encalada'},{k:'socia',l:'Socio(a) legal, si existe'},
-  {k:'direccion',l:'Dirección (matriz, como en el RUC)',full:1},{k:'telefono',l:'Teléfono',type:'tel'},{k:'correo',l:'Correo de ventas (clientes y facturas)',type:'email',ph:'ventas.airsoft.ec@gmail.com'},{k:'correoAdmin',l:'Correo de administración (dueño)',type:'email'},
+  {k:'direccion',l:'Dirección (matriz, como en el RUC)',full:1},{k:'telefono',l:'Teléfono',type:'tel'},{k:'correo',l:'Correo de ventas (clientes y facturas)',type:'email',ph:'correo@ejemplo.com'},{k:'correoAdmin',l:'Correo de administración (dueño)',type:'email'},
   {k:'horario',l:'Horario de atención'},{k:'banco',l:'Banco para cobros',ph:'Nombre del banco'},
   {k:'notas',l:'Notas',type:'textarea',full:1}
 ];
@@ -1228,7 +1223,7 @@ function descargarEncuesta(){const rows=(ENC&&ENC.rows)||[];if(!rows.length)retu
   const head=['Fecha','Grupo',...ENC_COLS.map(([k,l])=>k+' '+l)];
   const lines=[head.map(celda).join(';'),...rows.map(r=>{const a=r.respuestas||{};return [new Date(r.creado).toLocaleString('es-EC'),r.grupo,...ENC_COLS.map(([k])=>a[k])].map(celda).join(';')})];
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=`encuesta-airsoft-${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Respuestas descargadas')}
+  a.href=URL.createObjectURL(blob);a.download=`encuesta-${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Respuestas descargadas')}
 function descargarRespaldo(){
   const data={sistema:'Centro de Mando',fecha:new Date().toISOString(),negocio:S.negocio,caja:S.caja};
   COLS.filter(c=>c!=='accesos').forEach(c=>data[c]=S[c]);
@@ -1371,7 +1366,7 @@ const MAX_ADJ=10;let adjBusy='',adjConfirm='';
 const SERVIENTREGA_URL='https://www.servientrega.com.ec/';
 function waDe(tel){let d=String(tel||'').replace(/\D/g,'');if(/^0\d{9}$/.test(d))d='593'+d.slice(1);return /^\d{11,13}$/.test(d)?d:''}
 function guiaBlock(v){if(!v.guiaEnvio)return '';const wa=waDe(v.cliTel);
-  const txt=`Hola${v.cliente?' '+v.cliente.split(' ')[0]:''}, su pedido de ${(S.negocio||{}).nombre||'Airsoft.ec'} ya fue enviado. Número de guía: ${v.guiaEnvio}. Puede rastrearlo en ${SERVIENTREGA_URL} (opción Rastreo).`;
+  const txt=`Hola${v.cliente?' '+v.cliente.split(' ')[0]:''}, su pedido de ${(S.negocio||{}).nombre||'Gestión Notarial'} ya fue enviado. Número de guía: ${v.guiaEnvio}. Puede rastrearlo en ${SERVIENTREGA_URL} (opción Rastreo).`;
   return `<div class="sri ok"><h3>Envío</h3><p>${v.envioQuien?esc(v.envioQuien)+' · ':''}Guía <b class="mono" id="guiaTxt">${esc(v.guiaEnvio)}</b></p>
    <div class="bar"><button type="button" class="btn sm" data-act="copiarGuia" data-v="${esc(v.guiaEnvio)}">Copiar guía</button><a class="btn sm" href="${SERVIENTREGA_URL}" target="_blank" rel="noopener noreferrer">Rastrear en Servientrega ↗</a>${wa?`<a class="btn sm primary" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer">Enviar guía al cliente por WhatsApp</a>`:''}</div>
    <p class="muted" style="margin:6px 0 0;font-size:12.5px">${wa?'':'Para mandar la guía por WhatsApp desde aquí, ponga el teléfono del cliente en la venta. '}En la página de Servientrega pegue el número en "Rastreo".</p></div>`}
@@ -1584,7 +1579,7 @@ function itemRow(it,i,t){
       <div class="sub"><span class="lbl">${ivaK()?'Total con IVA':'Subtotal'}</span><b class="mono" id="it_sub_${i}">${money(num(it.cantidad)*num(it.precioUnit))}</b><small id="it_sin_${i}">${itemSinIva(it)}</small></div>
     </div>
     ${p&&t!=='merma'?`<label class="chk" style="font-size:13px"><input type="checkbox" id="it_af_${i}" data-it="afecta" data-i="${i}" ${it.afecta?'checked':''}> ${t==='venta'?'Descontar del inventario':'Sumar al inventario'} (${num(p.cantidad)} ${esc(p.unidad||'')} ahora)</label>`:''}
-    ${t==='venta'?`<label class="f" style="font-size:13px">N.º de serie <span class="muted" style="font-weight:400">(opcional, solo réplicas; si son varias, sepárelas con comas)</span><input type="text" id="it_serie_${i}" data-it="series" data-i="${i}" value="${esc(it.series||'')}" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Ej. GG-2024-118734"></label>`:''}
+    ${t==='venta'?`<label class="f" style="font-size:13px">N.º de serie <span class="muted" style="font-weight:400">(opcional; si son varios, sepárelos con comas)</span><input type="text" id="it_serie_${i}" data-it="series" data-i="${i}" value="${esc(it.series||'')}" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Ej. GG-2024-118734"></label>`:''}
     ${over?`<p class="warnline" style="margin:0">Ojo: vendes más de lo que hay en stock. Quedará en negativo.</p>`:''}
   </div>`;
 }
