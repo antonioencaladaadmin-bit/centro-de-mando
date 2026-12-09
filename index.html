@@ -1083,7 +1083,7 @@ function adjForm(e,tipo){
 
 /* ---------- 2. Inventario ---------- */
 const claseDe=p=>p&&p.clase==='materia'?'materia':'producto';
-const SERV_CATS=['Familia','Inmuebles y vehículos','Poderes','Herencias','Declaraciones y certificaciones','Empresas','Asesoría'];
+const SERV_CATS=['Familia','Inmuebles y vehículos','Poderes','Herencias','Declaraciones y certificaciones','Empresas','Mediación y arbitraje','Asesoría'];
 function servCard(p,edit){
   return `<article class="card prod">
     <div class="head"><div><h3>${esc(p.nombre)}</h3><p>${esc(p.categoria||'Sin categoría')}${p.codigo?` · <span class="mono">${esc(p.codigo)}</span>`:''}</p></div><b class="mono" style="font-size:18px;white-space:nowrap">${money(p.precio)}</b></div>
@@ -1239,7 +1239,7 @@ function archSeguridad(){if(AUD===null){cargarAuditoria();return '<div class="pa
    ${!AUD.length?'<p class="muted" style="margin:0">Todavía no hay cambios registrados.</p>':`<div class="tbl"><table class="wtable"><thead><tr><th>Cuándo</th><th>Quién</th><th>Qué hizo</th><th>Registro</th><th>Campos cambiados</th></tr></thead><tbody>${AUD.map(a=>`<tr><td class="mono" style="white-space:nowrap">${new Date(a.cuando).toLocaleString('es-EC',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(deEmail(a.quien_email||'')||'—')}</td><td>${a.accion==='borro'?'<span class="tag penalizacion">Borró</span>':'<span class="tag plain">Cambió</span>'}</td><td>${esc(COL_L[a.col]||a.col)}: <b>${esc(String(audNombre(a)).slice(0,60))}</b></td><td class="muted">${esc(audCambios(a))}</td></tr>`).join('')}</tbody></table></div>`}</div>`}
 /* ---------- Documentos del negocio ---------- */
 const kb=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
-const DOC_CATS=['Escrituras','Minutas','Poderes','Divorcios','Posesiones efectivas','Testamentos','Declaraciones juramentadas','Salidas del país','Compañías','Documentos del cliente','RUC y SRI','Contratos del consorcio','Otros'];
+const DOC_CATS=['Escrituras','Minutas','Poderes','Divorcios','Posesiones efectivas','Testamentos','Declaraciones juramentadas','Salidas del país','Compañías','Mediación y arbitraje','Documentos del cliente','RUC y SRI','Contratos del consorcio','Otros'];
 function docType(f){const n=(f.name||'').toLowerCase(),t=(f.type||'').toLowerCase();if(t==='application/pdf'||n.endsWith('.pdf'))return'application/pdf';if(t==='image/png'||n.endsWith('.png'))return'image/png';if(t==='image/webp'||n.endsWith('.webp'))return'image/webp';if(t==='image/jpeg'||/\.jpe?g$/.test(n))return'image/jpeg';return''}
 function docErrMsg(e){const c=e&&e.code;if(c==='too_large')return'El archivo pesa más de 20 MB. Comprímalo o escánelo con menos calidad.';if(c==='unsupported_type')return'Ese archivo no es un PDF ni una foto válida.';if(c==='quota_or_state')return'Se llenó el espacio para archivos de esta página.';if(c==='rate_limited')return'Espere un momento y vuelva a intentarlo.';return'No se pudo subir el archivo. Inténtelo de nuevo.'}
 function docsPanel(){
